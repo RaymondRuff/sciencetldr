@@ -44,6 +44,8 @@ PACIFIC = ZoneInfo("America/Los_Angeles")
 DEADLINE_HOUR = 21  # 9 pm Pacific: the end of Ray's day, three or four hours before the writer
 MIN_WINDOW = timedelta(hours=6)  # a pick made late in the day gets until 9 pm tomorrow
 
+# friday-reddit is history — no longer produced, but the episodes that carry
+# it still render from this table.
 EMOJI = {"monday-digest": "📄", "friday-reddit": "🔥", "friday-trending": "📈"}
 RUNNER_UP_KEYS = ("title", "doi", "dice", "raw", "pmid", "journal_citation", "rank", "pdf_url")
 

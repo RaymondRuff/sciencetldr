@@ -480,6 +480,9 @@ def fetch_issue(number: int) -> dict:
 
 STRANDS = {
     "monday-digest": "Monday episode — paired with the weekly digest; this was its top-scoring paper",
+    # No longer produced: r/science stopped being a source on 2026-11-29.
+    # Kept because twenty-eight published episodes carry this label and their
+    # show notes and feed entries are rendered from it.
     "friday-reddit": "Friday episode — the week's top paper on r/science",
     "friday-trending": "Friday episode — the week's most-discussed paper on PubMed",
     "one-off": "no strand — queued by hand; do not frame it as a weekly slot",

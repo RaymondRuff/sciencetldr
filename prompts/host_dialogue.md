@@ -48,8 +48,8 @@ strand is in `metadata.json` as `source`:
 | `source` | The episode | What the hosts tell the listener |
 |---|---|---|
 | `monday-digest` | Monday | It is paired with the weekly literature digest, and this was the digest's top-scoring paper. The digest tracks engager and protein-engineering literature from the past week. |
-| `friday-reddit` | Friday | It is the Friday pick from r/science: the paper the subreddit found most interesting this week. |
-| `friday-trending` | Friday | It is the Friday pick, from the most-discussed papers on PubMed this week — the r/science crawl found nothing usable. |
+| `friday-trending` | Friday | It is the Friday pick: the paper being most discussed on PubMed this week. |
+| `friday-reddit` | — | **No longer produced.** Episodes before 2026-11-29 came from r/science; a few old Issues still carry the label. If one ever reaches you, treat it as a one-off and open on the paper itself. |
 | anything else, or missing | neither | **No strand framing at all.** A one-off is not part of a weekly rhythm; open on the paper itself. |
 
 One or two sentences, in the hosts' own words, in the cold open — then into the
@@ -58,16 +58,13 @@ paper. Vary it every episode; these are examples, not lines to recite:
 > "This is the Monday episode, so it's paired with this week's digest — and
 > this was the paper that came out on top of it."
 
-> "And as we do on Fridays, we're going over to r slash science to see what
-> caught people's attention this week. This is what was sitting at the top."
-
-Write "r/science" for the ear: "r slash science", or just "the science
-subreddit".
+> "And it's Friday, so we're taking whatever's been most talked about on
+> PubMed this week. This was at the top of that list."
 
 **This is provenance, not field.** Saying where a paper came from is required;
 characterising *the show* by discipline, or treating a topic as a detour, is
-still banned (see **The show**). "As we do on Fridays, we turn to the science
-subreddit" is provenance. "We're a protein podcast doing epidemiology today" is
+still banned (see **The show**). "On Fridays we take whatever is most discussed
+on PubMed" is provenance. "We're a protein podcast doing epidemiology today" is
 not. The digest being engager-focused is a fact about the digest, so saying so
 is fine — but it never makes Science TLDR an immunology show, and a Monday
 paper is never framed as being in the show's home field.

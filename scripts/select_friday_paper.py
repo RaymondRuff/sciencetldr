@@ -34,21 +34,18 @@ if hasattr(sys.stdout, "reconfigure"):
 import paper_resolver
 import github_issue
 import select_monday_paper
-import reddit_source
 import crossref_lookup
 
 ROOT = Path(__file__).resolve().parent.parent
 EPISODES_DIR = ROOT / "episodes"
 
-# PubMed-trending fallback knobs (preserved from the original script).
+# PubMed trending is the Friday source. It was the fallback until
+# 2026-11-29, behind a crawl of r/science top-of-week; see the Friday strand
+# note in docs/subscription-pipeline-handoff.md for why that went.
 PUBMED_TRENDING_URL = "https://pubmed.ncbi.nlm.nih.gov/trending/"
 PUBMED_UA = "ScienceTLDR-bot/1.0 (https://github.com/RaymondRuff/sciencetldr)"
 MIN_PUBMED_TRENDING_ENTRIES = 10
 MAX_PUBMED_CANDIDATES = 10
-
-# Reddit knobs.
-REDDIT_FETCH_LIMIT = 50
-MIN_REDDIT_POSTS = 5  # below this, treat the fetch as broken — fall through.
 
 
 def already_seen_dois() -> set[str]:
@@ -77,60 +74,6 @@ def already_seen_dois() -> set[str]:
 
 # How many surviving candidates to gather before checking their full text.
 MAX_CANDIDATES = 8
-
-
-def reddit_candidates(seen: set[str], limit: int = MAX_CANDIDATES) -> list[dict]:
-    """Up to `limit` usable r/science papers, in Reddit's ranking order."""
-    try:
-        posts = reddit_source.fetch_top_week(limit=REDDIT_FETCH_LIMIT)
-    except Exception as exc:
-        print(f"[select-friday] reddit fetch failed: {exc}")
-        return []
-
-    print(f"[select-friday] reddit: {len(posts)} candidate posts after pre-filter")
-    if len(posts) < MIN_REDDIT_POSTS:
-        print(f"[select-friday] reddit: too few posts (<{MIN_REDDIT_POSTS}); falling back")
-        return []
-
-    found: list[dict] = []
-    for rank, post in enumerate(posts, start=1):
-        if len(found) >= limit:
-            break
-        doi, reason = reddit_source.extract_doi_with_reason(post.url)
-        if not doi:
-            print(f"[select-friday]  r#{rank} skip ({reason}): {post.title[:70]}")
-            continue
-        print(f"[select-friday]  r#{rank} doi via {reason}: [{doi}]")
-        if doi.lower() in seen:
-            print(f"[select-friday]  r#{rank} skip (already seen): {post.title[:70]} [{doi}]")
-            continue
-        meta = crossref_lookup.crossref_metadata(doi)
-        if not meta or not meta.get("title"):
-            print(f"[select-friday]  r#{rank} skip (no crossref record): [{doi}]")
-            continue
-        if meta.get("is_preprint"):
-            print(f"[select-friday]  r#{rank} skip (preprint): {meta['title'][:70]} [{doi}]")
-            continue
-        pmid = crossref_lookup.pmid_for_doi(doi) or ""
-        found.append({
-            "rank": rank,
-            "doi": doi,
-            "pmid": pmid,
-            "title": meta["title"],
-            "journal_citation": meta.get("journal", ""),
-            "raw": (
-                f"r/science top/week #{rank} (score {post.score}, "
-                f"{post.num_comments} comments)\n"
-                f"Flair: {post.flair or '(none)'}\n"
-                f"Reddit: {post.reddit_url}\n"
-                f"Linked URL: {post.url}\n"
-                f"Journal: {meta.get('journal', '')}\n"
-                f"Published: {meta.get('published', '')}"
-            ),
-        })
-    if not found:
-        print("[select-friday] reddit: no candidate survived filtering")
-    return found
 
 
 def already_seen_urls() -> set[str]:
@@ -239,9 +182,9 @@ def main() -> None:
     parser.add_argument("--dry-run", action="store_true", help="print pick, do not open issue")
     parser.add_argument(
         "--source",
-        choices=["auto", "reddit", "pubmed"],
-        default="auto",
-        help="auto = reddit then pubmed fallback (default); reddit/pubmed = single source",
+        choices=["pubmed"],
+        default="pubmed",
+        help="PubMed trending, which is the only Friday source",
     )
     args = parser.parse_args()
 
@@ -252,30 +195,15 @@ def main() -> None:
     print(f"[select-friday] {len(seen)} DOIs already published or pending")
 
     candidates: list[dict] = []
-    primary_label = ""
-    fell_back = False
-
-    if args.source in ("auto", "reddit"):
-        print("[select-friday] trying r/science top/week")
-        candidates = reddit_candidates(seen)
-        if candidates:
-            primary_label = "friday-reddit"
-
-    if not candidates and args.source in ("auto", "pubmed"):
-        if args.source == "auto":
-            print("[select-friday] reddit yielded nothing — falling back to PubMed trending")
-            fell_back = True
-        else:
-            print("[select-friday] using PubMed trending")
-        candidates = pubmed_candidates(seen)
-        if candidates:
-            primary_label = "friday-trending"
+    primary_label = "friday-trending"
+    print("[select-friday] using PubMed trending")
+    candidates = pubmed_candidates(seen)
 
     if not candidates:
         print("[select-friday] no candidates — nothing new to publish this week.")
         return
 
-    # r/science rank is popularity, not a score two papers can tie on, so any
+    # Trending rank is popularity, not a score two papers can tie on, so any
     # stand-in for the top paper is Ray's call: a paywalled top pick always
     # opens a PDF window, with the best open candidate named as the runner-up.
     plan = select_monday_paper.plan_pick(candidates)
@@ -291,12 +219,9 @@ def main() -> None:
     else:
         print(f"[select-friday] no open full text among the first {len(candidates)} candidates")
 
-    title_emoji = "🔥" if primary_label == "friday-reddit" else "📈"
-    issue_title = f"{title_emoji} {chosen['title'][:160]}"
+    issue_title = f"📈 {chosen['title'][:160]}"
 
     labels = [github_issue.PENDING_LABEL, primary_label]
-    if fell_back:
-        labels.append("friday-reddit-failed")
 
     if args.dry_run:
         _, body, _, _ = select_monday_paper.render_pick(plan, primary_label)

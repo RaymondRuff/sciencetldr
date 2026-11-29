@@ -13,6 +13,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
 import paper_text  # noqa: E402
 import pdf_window  # noqa: E402
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
 import select_monday_paper as monday  # noqa: E402
 
 TEXT = paper_text.Fetched("full text " * 3000, "europepmc:PMC1")
@@ -233,3 +235,60 @@ class AlreadyCoveredTests(unittest.TestCase):
             kept = monday.drop_covered(papers)
         self.assertEqual(kept[0]["dice"], 4)
         self.assertEqual(kept[0]["dice"] - 1, 3, "floor follows the top eligible paper")
+
+
+class FridayIsPubMedTests(unittest.TestCase):
+    """Friday is the PubMed trending pick, and only that.
+
+    r/science was the primary source until 2026-11-29. It 403s every
+    datacenter IP on the public endpoint, the RSS fallback had never worked,
+    and the OAuth route needed credentials that were never added — so the last
+    two Fridays fell through to PubMed anyway. Ray's call was to make that
+    canonical: the subreddit's ranking is popularity, and a good deal of what
+    it rewards is not what this show is for.
+
+    The label survives as history. Twenty-eight published episodes carry
+    `friday-reddit`, and their show notes and feed entries render from it.
+    """
+
+    def source(self) -> str:
+        return (REPO_ROOT / "scripts" / "select_friday_paper.py").read_text(encoding="utf-8")
+
+    def test_the_picker_has_no_reddit_path_left(self):
+        import select_friday_paper
+
+        self.assertFalse(hasattr(select_friday_paper, "reddit_candidates"))
+        self.assertNotIn("reddit_source", self.source())
+
+    def test_the_reddit_module_is_gone(self):
+        self.assertFalse((REPO_ROOT / "scripts" / "reddit_source.py").exists())
+
+    def test_the_only_source_the_cli_offers_is_pubmed(self):
+        # No --source reddit to reach for, and no silent fallback to explain.
+        self.assertIn('choices=["pubmed"]', self.source())
+        self.assertNotIn("friday-reddit-failed", self.source())
+
+    def test_a_friday_issue_is_labelled_trending(self):
+        self.assertIn('primary_label = "friday-trending"', self.source())
+
+    def test_the_workflow_no_longer_asks_for_reddit_credentials(self):
+        workflow = (
+            REPO_ROOT / ".github" / "workflows" / "friday-podcast.yml"
+        ).read_text(encoding="utf-8")
+        self.assertNotIn("REDDIT_CLIENT_ID", workflow)
+        self.assertNotIn("REDDIT_CLIENT_SECRET", workflow)
+
+    def test_published_episodes_can_still_name_their_strand(self):
+        # Deleting these mappings would break the feed entries and show notes
+        # of every Friday episode the show has already published.
+        import routine_tools
+
+        self.assertIn("r/science", routine_tools.describe_strand("friday-reddit"))
+        self.assertIn("friday-reddit", pdf_window.EMOJI)
+
+    def test_the_hosts_are_told_the_strand_is_retired(self):
+        prompt = (REPO_ROOT / "prompts" / "host_dialogue.md").read_text(encoding="utf-8")
+        table = prompt.split("## The two hosts")[0]
+        self.assertIn("No longer produced", table)
+        # And they are no longer coached to say it for a new episode.
+        self.assertNotIn("r slash science", prompt)

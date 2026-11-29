@@ -991,6 +991,46 @@ three days later. It now names the state it wants instead of inferring it from
 the wall clock. Worth remembering that a date-stamped record compared against
 hour-based thresholds has no stable relationship to "now minus N hours".
 
+## Update, 2026-11-29: Friday is PubMed, and r/science is history
+
+Ray: *"For now let's actually make the pubmed choice canon, eliminate reddit
+entirely. Many of those were politically motivated anyway."*
+
+Nothing working was given up. The OAuth route built on the 26th needed two
+secrets that were never added — Thursday's run shows `REDDIT_CLIENT_ID:` empty
+in its env and `[reddit] no app credentials; using the public endpoint` — so
+the last two Fridays had already fallen through to PubMed. Before that the
+public endpoint 403'd every runner and the RSS fallback had never worked at
+all. The strand had produced nothing since 13 November.
+
+The editorial half is Ray's and is the actual reason: the subreddit ranks by
+popularity, and popularity on r/science rewards a kind of paper this show is
+not for. PubMed trending at least ranks by what the field is reading.
+
+So `select_friday_paper.py` has one source. `reddit_candidates()`,
+`reddit_source.py`, the `--source reddit` choice, the `MIN_REDDIT_POSTS`
+threshold and the `friday-reddit-failed` label are gone, along with the
+fallback logic and the `fell_back` flag — there is nothing left to fall back
+*from*, so the Friday pick either happens or says why.
+
+**The label survives as history, deliberately.** Twenty-eight published
+episodes carry `friday-reddit`, and `publish_episode.py`,
+`routine_tools.describe_strand()` and `pdf_window.EMOJI` render their show
+notes and feed entries from it. Deleting those mappings would rewrite the back
+catalogue, so each now carries a comment saying why it stays.
+
+The hosts' strand table keeps a row for it too, marked **no longer produced**,
+because three stalled Issues (#40, #44, #58) still carry the label; if one ever
+gets its PDF the hosts should open on the paper rather than announce a strand
+that no longer exists. The "r slash science" pronunciation note is gone, and
+the provenance example now reads "On Fridays we take whatever is most discussed
+on PubMed".
+
+One consequence worth naming: PubMed trending is biomedical, so Friday will
+stop surfacing the social science, physics and climate papers the subreddit
+sometimes produced. That narrows the show's range in practice even though the
+register section still forbids characterising the show by field.
+
 ## The decision
 
 Script generation currently runs on the **Anthropic API** from GitHub Actions
