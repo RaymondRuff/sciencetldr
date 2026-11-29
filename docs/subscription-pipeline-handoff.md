@@ -1031,6 +1031,91 @@ stop surfacing the social science, physics and climate papers the subreddit
 sometimes produced. That narrows the show's range in practice even though the
 register section still forbids characterising the show by field.
 
+## Update, 2026-11-29: one request per episode, because every join is audible
+
+Ray: *"an ongoing issue with the audio... the presenter voices sound like they
+change suddenly, as if generation has been split into chunks then split
+together."*
+
+Exactly that was happening. `MAX_CHUNK_CHARS` was 2,200, and every episode
+measured split into **six requests — five joins, one roughly every two
+minutes**. Each request is an independent generation. The voice *names* are
+pinned (Kore, Achird) but pitch, pace and energy are re-decided from scratch,
+and `DIRECTION` was re-sent at the top of each one, so each chunk re-read
+"measured, precise, unhurried" with no memory of the chunk before it.
+
+Measured on the published audio (autocorrelation f0, the two hosts separating
+cleanly at 160 Hz), per chunk:
+
+| | ep 103 | ep 104 |
+|---|---|---|
+| Nadia, chunk to chunk | 193 → **207** → **189** → 197 → 193 → 195 Hz | 202 → 195 → 197 → 195 → **188** → 188 Hz |
+| Theo, across the episode | 132 → 124 Hz | 135 → **120** Hz |
+
+Nadia swings 31 Hz across two consecutive joins in 103 — about two and a half
+semitones. Peak level wandered 2 dB between chunks. Both voices step in the
+same direction at the same moment, which content alone does not explain.
+
+### The fix is to stop splitting, which the budget nearly allows
+
+Gemini TTS caps output at 16,384 tokens and bills audio at 25 tokens per
+second: about **655 s per request**. Across episodes 82–104 the median episode
+used **99% of that budget** and 8 of the 23 would have overrun it. So one-shot
+was never impossible — it was undocumented and unattempted, and the length
+target had been set in 2026-11-17 without knowing the ceiling existed.
+
+`synthesize` now predicts the duration from the script and asks for one request
+whenever the *worst case* fits, splitting only when it must. The window moved
+to **9,900–10,400 spoken characters** (about 9.5 minutes, roughly a minute
+shorter), which leaves 8% of the budget spare at the top. Note the window is
+deliberately a few hundred characters under the one-shot limit of 10,626, not
+flush with it: the first draft put TARGET_MAX_CHARS at 10,600, **26 characters**
+below the limit, where one extra clause anywhere would have put joins back into
+a script that passed validation. A test asserts the gap.
+
+### What made a one-shot attempt dangerous
+
+An over-long request does not raise. It returns `status: "incomplete"` with
+audio that stops early — and the old `synthesize_chunk` read
+`interaction.output_audio.data` and checked nothing else, so it would have
+published an episode ending mid-sentence. `render()` now checks three things
+before accepting audio: the status, that the duration is not sitting on the
+655 s ceiling (which means it was cut there whatever the status says), and that
+it is not a gross shortfall against the expected runtime. A truncated request
+escalates the split instead of being retried — the old code would have retried
+the identical over-long prompt four times with backoff.
+
+`AudioContent` also returns `sample_rate` and `channels`, and both were being
+thrown away while `write_wave` hardcoded 24 kHz. A chunk returned at another
+rate would have played at the wrong speed and pitch *for exactly its own
+stretch of the episode* — indistinguishable from the model drifting, and a
+live candidate for the steps measured above. Both are now read from the
+response, disagreements are resampled rather than concatenated, and every
+request logs `usage.total_output_tokens`, so the 25-tokens-per-second figure
+above gets replaced by an observed one on the next real run.
+
+### Two things measured, one of which I had wrong
+
+`publish_episode.normalize_audio` was emitting **48 kHz at 96 kbps** from a
+24 kHz source: `loudnorm` runs internally at 192 kHz, so ffmpeg inserts
+resamplers on both sides and then picks the highest rate the mp3 encoder
+accepts. 99.998% of an episode's energy is below 12 kHz, so half the encoded
+bandwidth was empty — and the obvious conclusion, that half the bitrate was
+being wasted, **was wrong**. Measured both ways at the same bitrate, the file
+sizes are identical to within 300 bytes: the encoder was never spending bits
+where there was no content. Carrying the input's rate across does help, but by
+0.75 dB SNR, not by the margin the reasoning implied. (Two metrics disagreed
+here — band-envelope error slightly favoured 48 kHz, time-aligned SNR favoured
+24 kHz. SNR is the one to trust: it sees quantisation noise inside a band,
+which an envelope comparison averages away.) The rate is carried across rather
+than pinned, because NotebookLM-route audio is legitimately 44.1 kHz.
+
+The **double encode** — `to_mp3` at 128k, then `normalize_audio` at 96k — costs
+**0.06 dB**, measured. Not worth restructuring the inbox for, so it stays. The
+only real lever on encode quality is the final bitrate: 96k → 128k buys 1.1 dB
+for 33% more file, which is a bandwidth decision, not a bug.
+
+
 ## The decision
 
 Script generation currently runs on the **Anthropic API** from GitHub Actions
@@ -1134,8 +1219,10 @@ All four are fixed (2026-10-31). What the run log
    **Fix:** `validate` measures *spoken* length (`spoken_form`) and rejects
    digits, runs of capitals and symbols in dialogue. Spoken length tracks real
    runtime better: r=0.69 against episodes 82–93's audio, versus r=0.31 for
-   written characters, at 1,075 spoken chars/min. The window is now 11,000–11,600
+   written characters, at 1,075 spoken chars/min. The window became 11,000–11,600
    spoken characters, the 10.2–10.8 minutes the old window actually produced.
+   (It is 9,900–10,400 as of 2026-11-29: correct as a reading of the runtime,
+   but it overran the TTS model's single-request budget. See that update.)
    Measured this way the prototype was 11,879, about a quarter-minute over.
    Note: the API scripts *also* use digits and bare acronyms throughout, and
    `host_dialogue.md`'s own examples do too ("13 of the 26"). So the ear rule is

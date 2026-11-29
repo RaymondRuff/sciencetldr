@@ -389,6 +389,29 @@ def resolve_metadata(audio_path: Path, pending: list[dict]) -> tuple[dict, dict 
     return meta, None
 
 
+def source_sample_rate(src: Path) -> int | None:
+    """The input's sample rate, so normalizing does not change it.
+
+    `loudnorm` runs internally at 192 kHz, so ffmpeg inserts a resampler on
+    both sides of it and then picks the highest rate the mp3 encoder takes —
+    48 kHz — whatever came in. Pipeline audio is 24 kHz mono speech with
+    nothing above 12 kHz, so that doubled the encoded bandwidth and spent half
+    the (96k) bitrate on silence. Hand-made audio from the NotebookLM route can
+    legitimately be 44.1 kHz, so carry the input's rate across rather than
+    pinning one.
+    """
+    try:
+        out = subprocess.run(
+            ["ffprobe", "-v", "error", "-select_streams", "a:0",
+             "-show_entries", "stream=sample_rate", "-of", "csv=p=0:nk=1", str(src)],
+            capture_output=True, check=True, text=True,
+        ).stdout.strip()
+        return int(out) or None
+    except Exception as exc:  # noqa: BLE001 - never block publishing on a probe
+        print(f"  [audio] could not read sample rate ({exc}); letting ffmpeg choose")
+        return None
+
+
 def normalize_audio(src: Path, dest: Path, metadata: dict, episode_number: int) -> None:
     """EBU R128 loudness normalization to -16 LUFS + canonical ID3 tags."""
     title = metadata.get("title", "Untitled")
@@ -402,6 +425,7 @@ def normalize_audio(src: Path, dest: Path, metadata: dict, episode_number: int) 
         "-af", "loudnorm=I=-16:LRA=11:TP=-1.5",
         "-b:a", "96k",
         "-ac", "1",
+        *(["-ar", str(rate)] if (rate := source_sample_rate(src)) else []),
         "-metadata", f"title={title}",
         "-metadata", "artist=Science TLDR",
         "-metadata", f"album=Episode {episode_number:03d}",

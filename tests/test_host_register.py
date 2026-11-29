@@ -180,11 +180,15 @@ class PromptContractTests(unittest.TestCase):
         self.assertEqual((low, high), (rt.TARGET_MIN_CHARS, rt.TARGET_MAX_CHARS))
 
     def test_that_window_really_is_about_ten_minutes(self):
-        # The original error was writing the minutes down as characters.
+        # The original error was writing the minutes down as characters. Note
+        # this check would not by itself have caught that one: 10,200 written
+        # characters also divides out to ~9.5 minutes. It guards the ballpark.
+        # tests/test_tts_chunking.py holds the sharp constraint — the window
+        # has to fit one TTS request, with room to spare.
         for chars in (rt.TARGET_MIN_CHARS, rt.TARGET_MAX_CHARS):
             minutes = chars / rt.SPOKEN_CHARS_PER_MINUTE
             with self.subTest(chars=chars):
-                self.assertGreater(minutes, 9.5)
+                self.assertGreater(minutes, 9.0)
                 self.assertLess(minutes, 11.5)
 
     def test_the_prompt_warns_about_the_sign_off_rule(self):
