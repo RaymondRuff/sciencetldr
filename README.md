@@ -56,6 +56,8 @@ Subscribe and unsubscribe mail is answered by the **mailing-list** workflow, on 
 
 The Monday pick is recorded the same way — one episode per digest, so a revised digest cannot queue a second one. First pick wins: a revision that changed the *top* paper would leave the episode on the paper picked first.
 
+**An episode is one text-to-speech request, so the voices never change mid-episode.** The two hosts only sound like themselves within a single request: each one is an independent generation, so a script split across two makes the same host's pitch step between them — measurably, up to two and a half semitones — which a listener hears as the voice suddenly changing. Gemini TTS holds about 655 seconds per request, so the script target (9,900–10,400 spoken characters, about 9.5 minutes) is set to fit inside one with room spare, and [`scripts/tts_dialogue.py`](scripts/tts_dialogue.py) splits only if it must. A request that overruns the budget returns `status: "incomplete"` with audio that stops early rather than failing, so the status, the duration against the ceiling and the returned sample rate are all checked before any audio is accepted — and a truncated request escalates the split instead of being retried.
+
 **To read the list:** [`list/subscribers.txt`](https://github.com/RaymondRuff/sciencetldr-papers/blob/main/list/subscribers.txt) in the private papers repository. Actions → **mailing-list** writes the secret's addresses into it on demand, so the roster can be checked without waiting for a send; it emails nobody. No address is ever printed in an Actions log — this repository is public and so are its logs.
 
 ## A note on schedules

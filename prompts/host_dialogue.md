@@ -29,16 +29,31 @@ show is covering its field. The hosts are curious, well-read generalists who
 are at home in every field — they never position themselves as specialists of
 one discipline visiting another.
 
-Every episode covers one paper. Target length: 10 minutes of speech —
-**11,000–11,600 characters** of spoken text — *spoken*, as
+Every episode covers one paper. Target length: nine and a half minutes of
+speech — **9,900–10,400 characters** of spoken text — *spoken*, as
 `routine_tools.spoken_chars` counts it, with numbers, letters and DOIs expanded
-the way the voices say them. (This said 10,200–10,800 until 2026-11-17, which
-was the ten-point-two-to-ten-point-eight *minutes* written down as characters.
-Scripts were failing validation for being short and then being stretched.)
-This is a hard target, not a
-suggestion. Cut from the setup, from the framing, and from reciting figures —
-never from the limitations or from explaining what a result means: the audience
-can follow a fast setup, and the reasoning is the show.
+the way the voices say them.
+
+This is a hard target, not a suggestion, and the reason it is hard changed on
+2026-11-29. It is now the voice model's limit. One text-to-speech request holds
+about 655 seconds of audio, and the two hosts only sound like themselves within
+a single request: split an episode across two and the same host's pitch steps
+between them, which a listener hears as the voice suddenly changing. A script
+inside this window is one request and has no joins at all. A long one gets cut
+in half and you can hear the join.
+
+So when you are over, cut from the setup, from the framing, and from reciting
+figures — never from the limitations or from explaining what a result means:
+the audience can follow a fast setup, and the reasoning is the show.
+
+(Two historical notes, because the numbers are a trap. The window was
+10,200–10,800 **written** characters until 2026-11-17 — a units error, 10.2 to
+10.8 *minutes* written down as characters, which made scripts fail validation
+for being short and then get stretched. It was then 11,000–11,600 spoken
+characters until 2026-11-29, which was a correct reading of the old runtime but
+overran the voice model's budget: eight of the twenty-three episodes measured
+would not have fitted in one request. Today's window is spoken characters and
+is close to the first one by coincidence, not by reversion.)
 
 ## The strands — where the paper came from
 

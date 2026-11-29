@@ -34,16 +34,35 @@ DOI: [10.1/x](https://doi.org/10.1/x)
 """
 
 
-def make_script(target: int = 11_300) -> dict:
+def make_script(target: int | None = None) -> dict:
+    """A script of `target` spoken characters, defaulting to mid-window.
+
+    It lands *at or just under* the target rather than overshooting past it:
+    the filler turns are ~620 spoken characters each, which is wider than the
+    validator's whole window, so a builder that stopped at the first turn past
+    the target produced a script that failed validation about half the time.
+    """
+    if target is None:
+        target = (rt.TARGET_MIN_CHARS + rt.TARGET_MAX_CHARS) // 2
     turns = [
         {"speaker": "Nadia", "text": "Hi, and welcome to Science TLDR. I'm Nadia."},
         {"speaker": "Theo", "text": "And I'm Theo."},
         {"speaker": "Nadia", "text": "And today we're looking at a cohort study."},
     ]
     speaker = "Theo"
-    while rt.spoken_chars(turns) < target:
-        turns.append({"speaker": speaker, "text": (FILLER * 4).strip()})
+    body = (FILLER * 4).strip()
+
+    def with_turn(text: str) -> int:
+        return rt.spoken_chars(turns + [{"speaker": speaker, "text": text}])
+
+    while with_turn(body) <= target:
+        turns.append({"speaker": speaker, "text": body})
         speaker = "Nadia" if speaker == "Theo" else "Theo"
+    tail = body
+    while tail and with_turn(tail) > target:
+        tail = tail[: max(0, len(tail) - 40)].rsplit(" ", 1)[0]
+    if tail:
+        turns.append({"speaker": speaker, "text": tail.strip()})
     return {
         "issue": 86,
         "writer": "routine",
@@ -125,7 +144,7 @@ class Validate(unittest.TestCase):
         self.assertTrue(any("'12,779'" in e for e in errors), errors)
 
     def test_too_long(self):
-        errors, _ = rt.validate(make_script(target=11_700), "draft")
+        errors, _ = rt.validate(make_script(target=rt.TARGET_MAX_CHARS + 1_000), "draft")
         self.assertTrue(any("spoken length" in e for e in errors), errors)
 
     def test_too_short(self):

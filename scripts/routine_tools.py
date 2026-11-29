@@ -56,12 +56,32 @@ METADATA_RE = re.compile(
 # Length is measured in *spoken* characters (see spoken_form). Fitted on the
 # twelve API-written episodes with audio (episodes 82-93): 1,075 spoken
 # characters per minute of published audio, against which written characters
-# correlated with runtime at r=0.31 and spoken ones at r=0.69. The window is
-# the 10.2-10.8 minutes the old 10,200-10,800 written-character window
-# actually produced.
+# correlated with runtime at r=0.31 and spoken ones at r=0.69.
 SPOKEN_CHARS_PER_MINUTE = 1075
-TARGET_MIN_CHARS = 11_000
-TARGET_MAX_CHARS = 11_600
+
+# !! These are SPOKEN characters. Do not read them as the written-character
+# !! window of 10,200-10,800 that stood until 2026-11-17 — the numbers are
+# !! adjacent by coincidence and that one was a units error (10.2-10.8
+# !! *minutes* written down as characters), which made every script fail
+# !! validation for being short and then get stretched.
+#
+# The ceiling is now the TTS model's, not taste. Gemini TTS caps one request at
+# 16,384 output tokens, ~655 s of audio, and every join between requests is
+# audible because each one is an independent generation. tts_dialogue asks for
+# at most 94% of that budget in one request, and the slowest episode ever
+# measured read at 17.25 spoken characters per second, so one request holds
+# about 10,626 spoken characters. A longer script gets split, and seams.
+#
+# TARGET_MAX_CHARS stays a few hundred characters under that, not flush with
+# it: at 10,600 the two numbers were 26 characters apart, so one extra clause
+# anywhere would have put joins back into an episode that passed validation.
+# tests/test_tts_chunking.py asserts the gap is still there.
+#
+# Episodes 82-104 averaged 10.5 minutes against a window whose top was 103% of
+# the budget: 8 of those 23 would have overrun a single request. This window
+# costs about a minute of episode and buys seamless audio every week.
+TARGET_MIN_CHARS = 9_900
+TARGET_MAX_CHARS = 10_400
 MAX_TURN_CHARS = 900  # written characters: the TTS chunker counts these
 MAX_CALLBACKS = 3
 SPEAKERS = ("Nadia", "Theo")
