@@ -1116,6 +1116,47 @@ only real lever on encode quality is the final bitrate: 96k → 128k buys 1.1 dB
 for 33% more file, which is a bandwidth decision, not a bug.
 
 
+## Update, 2026-11-30: the notes say what the digest is
+
+Episode 105 ran 9 minutes 5 seconds in one request and sounded continuous, so
+the length trim and the one-shot change both hold. Ray: *"a listener may hear
+the intro where they say it's the top paper from the digest and think 'What
+digest?'"*
+
+Fair. The Monday cold open is required to say the paper came from the digest,
+and until now nothing told the listener what that was or how to get it.
+Published notes now end with `publish_episode.DIGEST_FOOTER`: the address, the
+subject line, and the fact that every digest carries one-click unsubscribe.
+
+Three things about how it is done.
+
+**It is appended in code, not asked of the model.** `pdf_mailbox.SUBSCRIBE_RE`
+only matches a subject that *starts* with "subscribe", so "please subscribe me"
+is silently ignored — a paraphrase in the notes would send listeners into a
+mailbox that never answers. The footer says "just that one word" and links a
+prefilled `mailto:...?subject=Subscribe`. A test extracts the subject the
+footer names, and the one its link prefills, and asserts `list_request()`
+returns `"subscribe"` for both, so the printed instruction cannot drift from
+what the mailbox accepts.
+
+**Both call sites share one wrapper now.** Publishing and
+`regenerate_notes.py` each built the series header themselves, which is exactly
+where a footer gets added in one place and forgotten in the other.
+`decorate_notes(notes, source)` does the header and the footer, and both call
+it.
+
+**`prompts/show_notes.md` is told not to write one.** Its closing rule already
+forbade closing remarks, but a model that sees a subscribe block on every
+published episode would reasonably start writing its own, so the rule now names
+the footer and says it is appended afterwards.
+
+The footer goes on every strand, not only Monday's: a Friday listener who wants
+the digest has the same question, and the wording ("Monday's episode is the top
+paper from our literature digest") is true on both. Episodes 1-105 keep the
+notes they were published with — backfilling would rewrite every item in the
+feed, which some podcast clients treat as new, and that is Ray's call rather
+than a side effect of this change.
+
 ## The decision
 
 Script generation currently runs on the **Anthropic API** from GitHub Actions

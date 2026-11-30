@@ -41,10 +41,10 @@ def regenerate(number: int) -> None:
         transcript_path.read_text(encoding="utf-8") if transcript_path.exists() else None
     )
 
-    notes = publish_episode.generate_show_notes(metadata, transcript=transcript)
-    series = publish_episode.SERIES.get(metadata.get("source") or "")
-    if series and series.get("description_header"):
-        notes = f"{series['description_header']}\n\n{notes}"
+    notes = publish_episode.decorate_notes(
+        publish_episode.generate_show_notes(metadata, transcript=transcript),
+        metadata.get("source"),
+    )
 
     before = len(episode.get("description", "").split())
     episode["description"] = notes
