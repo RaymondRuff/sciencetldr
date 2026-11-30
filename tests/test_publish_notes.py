@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -156,3 +157,73 @@ class PairingTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DigestFooterTests(unittest.TestCase):
+    """Every episode's notes must tell a listener how to get the digest.
+
+    The cold open says the paper is the digest's top pick. A listener who has
+    never seen the digest hears that and has nowhere to go, so the notes carry
+    the address and the exact subject line.
+    """
+
+    def notes(self, source: str | None) -> str:
+        return pe.decorate_notes("**Question:** does it work?", source)
+
+    def test_the_footer_is_on_every_strand(self):
+        for source in (*pe.SERIES, "", None, "some-future-strand"):
+            with self.subTest(source=source):
+                self.assertIn("Not getting the weekly digest?", self.notes(source))
+
+    def test_the_footer_appears_once(self):
+        self.assertEqual(self.notes("monday-digest").count("sciencetldrpod@gmail.com"), 2,
+                         "the address shows as link target and link text, nothing more")
+        self.assertEqual(
+            self.notes("monday-digest").count("Not getting the weekly digest?"), 1)
+
+    def test_the_series_header_still_leads(self):
+        notes = self.notes("monday-digest")
+        self.assertTrue(notes.startswith("**Monday Immune Engager**"))
+        self.assertLess(notes.index("Monday Immune Engager"),
+                        notes.index("Not getting the weekly digest?"))
+
+    def test_the_address_is_the_one_the_pipeline_sends_from(self):
+        """A hardcoded address in prose is exactly the kind that goes stale."""
+        import send_email
+        self.assertIn(send_email.SENDER, pe.DIGEST_FOOTER)
+
+    def test_the_subject_it_asks_for_is_one_the_mailbox_accepts(self):
+        """The load-bearing test: do not print instructions that do not work.
+
+        SUBSCRIBE_RE only matches a subject *starting* with "subscribe", so a
+        footer that said "email us and mention subscribe" would send listeners
+        into a mailbox that ignores them.
+        """
+        import pdf_mailbox
+        asked = re.findall(r"with \*\*(.+?)\*\* as the subject", pe.DIGEST_FOOTER)
+        self.assertEqual(len(asked), 1, "the footer should name exactly one subject")
+        self.assertEqual(pdf_mailbox.list_request(asked[0]), "subscribe")
+        # And the prefilled mailto has to carry that same word.
+        prefilled = re.findall(r"mailto:[^)]*\?subject=([^)&]+)", pe.DIGEST_FOOTER)
+        self.assertEqual(len(prefilled), 1)
+        self.assertEqual(pdf_mailbox.list_request(prefilled[0]), "subscribe")
+        self.assertEqual(prefilled[0].lower(), asked[0].lower(),
+                         "the link and the written instruction must agree")
+
+    def test_it_renders_as_a_rule_and_a_link_not_a_heading(self):
+        """`---` touching the paragraph above becomes an <h2>, not an <hr>."""
+        import feed_builder
+        html = feed_builder.description_html(self.notes("monday-digest"))
+        self.assertIn("<hr", html)
+        self.assertIn('href="mailto:sciencetldrpod@gmail.com?subject=Subscribe"', html)
+        self.assertNotIn("<h2", html)
+
+    def test_regenerating_notes_adds_the_same_footer(self):
+        """The two call sites drifted apart before; they share one function now."""
+        import regenerate_notes
+        src = Path(regenerate_notes.__file__).read_text(encoding="utf-8")
+        self.assertIn("publish_episode.decorate_notes", src)
+        self.assertNotIn("description_header", src.split("def ", 1)[-1],
+                         "regenerate_notes should not rebuild the wrapper itself")
+
+

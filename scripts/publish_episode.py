@@ -94,6 +94,37 @@ SERIES = {
     },
 }
 
+# Every episode's notes end with this. Monday's cold open tells the listener
+# the paper is the digest's top pick, which means nothing to somebody who has
+# never seen the digest and has no way to ask for it. It is appended in code
+# rather than asked of the model because the subject line has to be exact:
+# pdf_mailbox.SUBSCRIBE_RE only matches a subject that *starts* with
+# "subscribe", so a paraphrase ("please subscribe me") is silently ignored.
+# tests/test_publish_notes.py feeds this text's own instruction back through
+# list_request(), so the notes cannot drift from what the mailbox accepts.
+DIGEST_FOOTER = (
+    "---\n\n"
+    "**Not getting the weekly digest?** Monday's episode is the top paper from "
+    "our literature digest, emailed free every Monday morning. To subscribe, "
+    "email [sciencetldrpod@gmail.com]"
+    "(mailto:sciencetldrpod@gmail.com?subject=Subscribe) with **Subscribe** as "
+    "the subject — just that one word. Every digest carries a one-click "
+    "unsubscribe link, and the address is never shared."
+)
+
+
+def decorate_notes(notes: str, source: str | None) -> str:
+    """The series header, the generated notes, and the standing footer.
+
+    One function because publishing and `regenerate_notes.py` both need the
+    identical wrapper, and when each built its own, only one of them knew
+    about the footer.
+    """
+    series = SERIES.get(source or "")
+    if series and series.get("description_header"):
+        notes = f"{series['description_header']}\n\n{notes}"
+    return f"{notes}\n\n{DIGEST_FOOTER}"
+
 
 def list_inbox_audio() -> list[Path]:
     files = [p for p in INBOX.iterdir() if p.is_file() and p.suffix.lower() in INBOX_AUDIO_EXTS]
@@ -571,9 +602,8 @@ def publish_one(src: Path, metadata: dict, issue: dict | None) -> dict:
             transcript, encoding="utf-8"
         )
 
-    show_notes = show_notes_for(src, metadata, transcript)
-    if series and series.get("description_header"):
-        show_notes = f"{series['description_header']}\n\n{show_notes}"
+    show_notes = decorate_notes(show_notes_for(src, metadata, transcript),
+                                metadata.get("source"))
 
     pub_date = format_datetime(datetime.now(tz=timezone.utc))
     episode_meta = {

@@ -36,6 +36,6 @@ Rules:
 - Title is the paper's full title, linked to `source_url`. Keep its original capitalisation.
 - Journal line: journal name and year. For preprints write "Preprint (bioRxiv, 2026)" or similar; for white papers "White paper — {organisation}".
 - DOI line: the DOI as link text, linked to `https://doi.org/{DOI}`. If there is no DOI, write `Source: [source_url](source_url)` instead.
-- No authors line, no summary paragraphs, no "why it matters", no "read the source" line, no closing remarks.
+- No authors line, no summary paragraphs, no "why it matters", no "read the source" line, no closing remarks. In particular **do not write anything about the digest, subscribing or the podcast's email address.** Published notes do end with a short block telling the listener how to subscribe to the digest, but `publish_episode.DIGEST_FOOTER` appends it verbatim after you are done — the subject line it names has to match what the mailbox actually accepts, so it is not yours to word or to repeat.
 - Measured tone matching the podcast. Never "groundbreaking", "revolutionary", "breakthrough", "game-changer", or any leap from preclinical data to patient benefit.
 - Do not invent anything that is not in the paper, the metadata or the transcript.
