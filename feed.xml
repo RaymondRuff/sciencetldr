@@ -7,7 +7,7 @@
     <description><![CDATA[<p>Ten-minute paper summaries for scientists and experts.</p><p>Two episodes a week: Mondays feature the top-scoring paper from a curated weekly digest of T cell engager, bispecific antibody, and protein engineering literature. Fridays cover the top trending paper on PubMed — any field, whatever's catching the research community's attention that week.</p><p>Hosted by Raymond Ruff, a protein scientist working in translational immunotherapeutics. Audio is generated with NotebookLM; the host prompt aims for measured scientific skepticism rather than hype.</p><p>Feedback and paper suggestions: <a href="mailto:sciencetldrpod@gmail.com">sciencetldrpod@gmail.com</a></p>]]></description>
     <language>en</language>
     <copyright>Raymond Ruff 2023</copyright>
-    <lastBuildDate>Sun, 12 Jan 2025 16:17:55 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 16 Oct 2025 00:19:35 GMT</lastBuildDate>
     <generator>sciencetldr/feed_builder.py</generator>
     <itunes:author>Raymond Ruff</itunes:author>
     <itunes:type>episodic</itunes:type>
@@ -2822,6 +2822,43 @@
       <podcast:episode>104</podcast:episode>
       <itunes:explicit>false</itunes:explicit>
       <pubDate>Fri, 27 Nov 2026 11:21:47 +0000</pubDate>
+    </item>
+    <item>
+      <title><![CDATA[Episode 105: Harnessing the bone marrow stroma in acute myeloid leukemia: FAP-targeted costimulatory agonists potentiate T-cell bispecific antibody activity and preserve T-cell fitness]]></title>
+      <itunes:title><![CDATA[Harnessing the bone marrow stroma in acute myeloid leukemia: FAP-targeted costimulatory agonists potentiate T-cell bispecific antibody activity and preserve T-cell fitness]]></itunes:title>
+      <description><![CDATA[<p><strong>Monday Immune Engager</strong> — our weekly pick from the latest immune-engager digest.</p>
+<p><strong><a href="https://doi.org/10.1136/jitc-2026-015408">Harnessing the bone marrow stroma in acute myeloid leukemia: FAP-targeted costimulatory agonists potentiate T-cell bispecific antibody activity and preserve T-cell fitness</a></strong></p>
+<p><em>Journal for Immunotherapy of Cancer, 2026</em></p>
+<p>DOI: <a href="https://doi.org/10.1136/jitc-2026-015408">10.1136/jitc-2026-015408</a></p>
+<p><strong>Question:</strong> Can a costimulatory signal anchored to FAP on marrow stroma, rather than to the blast, improve WT1-TCB activity in AML?</p>
+<p><strong>Answer:</strong> FAP-4-1BBL raised WT1-TCB-mediated lysis of ligand-negative SET-2 from 4.4% to 81.8% and preserved T-cell function across 28 days of stimulation — all in vitro or in mice where TCB alone already cleared the leukaemia.</p>
+<p><strong>Three takeaways</strong></p>
+<ol>
+<li>Blasts from 31 patients carried far less CD86, 4-1BBL and OX40L than monocyte-derived dendritic cells (CD86 &gt;70-fold lower) — a rationale, not a demonstrated cause.</li>
+<li>Benefit scaled inversely with endogenous ligand: large on ligand-negative lines, modest and non-significant on AML lines, abolished when targets expressed 4-1BBL.</li>
+<li>Over 28 days, FAP-4-1BBL held lysis at 47.5% (day 21) versus 53.1% at day 0, and raised glycolytic and spare respiratory capacity at day 14; FAP-OX40 raised glycolysis only.</li>
+</ol>]]></description>
+      <content:encoded><![CDATA[<p><strong>Monday Immune Engager</strong> — our weekly pick from the latest immune-engager digest.</p>
+<p><strong><a href="https://doi.org/10.1136/jitc-2026-015408">Harnessing the bone marrow stroma in acute myeloid leukemia: FAP-targeted costimulatory agonists potentiate T-cell bispecific antibody activity and preserve T-cell fitness</a></strong></p>
+<p><em>Journal for Immunotherapy of Cancer, 2026</em></p>
+<p>DOI: <a href="https://doi.org/10.1136/jitc-2026-015408">10.1136/jitc-2026-015408</a></p>
+<p><strong>Question:</strong> Can a costimulatory signal anchored to FAP on marrow stroma, rather than to the blast, improve WT1-TCB activity in AML?</p>
+<p><strong>Answer:</strong> FAP-4-1BBL raised WT1-TCB-mediated lysis of ligand-negative SET-2 from 4.4% to 81.8% and preserved T-cell function across 28 days of stimulation — all in vitro or in mice where TCB alone already cleared the leukaemia.</p>
+<p><strong>Three takeaways</strong></p>
+<ol>
+<li>Blasts from 31 patients carried far less CD86, 4-1BBL and OX40L than monocyte-derived dendritic cells (CD86 &gt;70-fold lower) — a rationale, not a demonstrated cause.</li>
+<li>Benefit scaled inversely with endogenous ligand: large on ligand-negative lines, modest and non-significant on AML lines, abolished when targets expressed 4-1BBL.</li>
+<li>Over 28 days, FAP-4-1BBL held lysis at 47.5% (day 21) versus 53.1% at day 0, and raised glycolytic and spare respiratory capacity at day 14; FAP-OX40 raised glycolysis only.</li>
+</ol>]]></content:encoded>
+      <link>https://raymondruff.github.io/sciencetldr/#episode-105</link>
+      <enclosure url="https://raymondruff.github.io/sciencetldr/episodes/105-harnessing-the-bone-marrow-stroma-in-acute-myeloid-leukemia.mp3" length="6518436" type="audio/mpeg"/>
+      <guid isPermaLink="false">e5e1a34d-3834-4436-b806-7f57b503b210</guid>
+      <itunes:duration>543</itunes:duration>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>105</itunes:episode>
+      <podcast:episode>105</podcast:episode>
+      <itunes:explicit>false</itunes:explicit>
+      <pubDate>Mon, 30 Nov 2026 11:21:28 +0000</pubDate>
     </item>
   </channel>
 </rss>
