@@ -1157,6 +1157,49 @@ notes they were published with — backfilling would rewrite every item in the
 feed, which some podcast clients treat as new, and that is Ray's call rather
 than a side effect of this change.
 
+## Update, 2026-12-02: a DOI that wraps is still a DOI
+
+Ray sent a Lancet paper as a one-off and it was refused for having no DOI,
+with the DOI printed on page one. Both halves were true.
+
+The Lancet sets the DOI in the masthead sidebar, a narrow column, so the URL
+wraps. pypdf extracts it as two lines:
+
+```
+https://doi.org/10.1016/ 
+S0140-6736(25)01186-9
+```
+
+`DOI_RE` is `10\.\d{4,9}/[-._;()/:A-Z0-9]+`, and the `+` needs at least one
+DOI character after the slash. The next character is a space, so it matched
+**nothing** — not even a truncated `10.1016/`. That is the better of the two
+failures: a truncated DOI would have gone to Crossref as some other paper.
+
+`dois_in()` now unwraps first. The join is deliberately narrow: the break has
+to fall inside something already shaped like a DOI, immediately after the
+slash or a hyphen — the two places a URL wraps — and the next line has to
+resume with a DOI character. So a line ending in a digit is left alone, which
+is what keeps `...01186-9` / `See Comment page 209` from becoming one string.
+On the real paper it makes exactly one join across three pages and changes two
+characters. Because the unwrap lives in `dois_in` rather than in the PDF
+reader, a DOI wrapped by a mail client in a plain-text email is fixed too.
+
+Note the first attempt at the pattern was wrong in a way worth recording:
+`(10\.\d{4,9}/[-._;()/:A-Z0-9]*[-/])` never matched, because `10\.\d{4,9}/`
+has already consumed the slash that the trailing `[-/]` was looking for. The
+wrap point *is* that slash, so it has to be optional: `(10\.\d{4,9}/(?:...[-/])?)`.
+
+Two things were tidied alongside it. `from_email` refused with "I could not
+find a DOI" even when the PDF carried *several* — which sends the sender
+hunting for something already there — so ambiguity now says so and lists them.
+And `doi_from_pdf()` became dead production code once `from_email` needed the
+list for that message, so it is gone: `dois_from_pdf()` returns them all and
+the "exactly one, or ask" rule lives next to the refusal that explains it.
+
+The original email is already labelled `tldr-processed` — a refusal marks the
+uid so the sweep does not answer it twice — so the paper has to be sent again
+to be picked up.
+
 ## The decision
 
 Script generation currently runs on the **Anthropic API** from GitHub Actions

@@ -229,7 +229,7 @@ class FromEmailTests(unittest.TestCase):
         self.assertIn("could not find a DOI", str(caught.exception))
 
     def test_a_pdf_is_read_for_its_doi(self):
-        with mock.patch.object(add_paper, "doi_from_pdf", lambda path: DOI):
+        with mock.patch.object(add_paper, "dois_from_pdf", lambda path: [DOI]):
             add_paper.from_email({"dois": [], "pdf": "/tmp/x.pdf", "note": ""})
         doi, kw = self.added[0]
         self.assertEqual(doi, DOI)
@@ -278,13 +278,16 @@ class FromEmailTests(unittest.TestCase):
             self.assertEqual(self.added[0][1]["publisher"], "Example Lab", key)
 
     def test_a_pdf_with_no_readable_doi_is_refused(self):
-        with mock.patch.object(add_paper, "doi_from_pdf", lambda path: None):
+        with mock.patch.object(add_paper, "dois_from_pdf", lambda path: []):
             with self.assertRaises(add_paper.Refused) as caught:
                 add_paper.from_email({"dois": [], "pdf": "/tmp/x.pdf"})
         self.assertIn("attached PDF", str(caught.exception))
 
     def test_a_doi_in_the_body_beats_the_pdf(self):
-        with mock.patch.object(add_paper, "doi_from_pdf", lambda path: "10.1/from-pdf"):
+        def unexpected(path):
+            raise AssertionError("the PDF should not be read when the body names a DOI")
+
+        with mock.patch.object(add_paper, "dois_from_pdf", unexpected):
             add_paper.from_email({"dois": [DOI], "pdf": "/tmp/x.pdf"})
         self.assertEqual(self.added[0][0], DOI)
 

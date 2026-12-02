@@ -76,13 +76,87 @@ class DoiTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "paper.pdf"
             path.write_bytes(buffer.getvalue())
-            self.assertEqual(add_paper.doi_from_pdf(path), DOI)
+            self.assertEqual(add_paper.dois_from_pdf(path), [DOI])
+
+    def test_a_doi_broken_across_a_line_is_still_found(self):
+        """The Lancet prints its DOI in a narrow sidebar, so the URL wraps.
+
+        pypdf extracts it as "https://doi.org/10.1016/" then
+        "S0140-6736(25)01186-9". DOI_RE needs a character after the slash, so
+        it matched nothing and a one-off was refused for a paper carrying its
+        DOI on page one.
+        """
+        wrapped = "Published Online\nJune 30, 2025\nhttps://doi.org/10.1016/ \nS0140-6736(25)01186-9\nSee Comment page 209"
+        self.assertEqual(mailbox.dois_in(wrapped), ["10.1016/S0140-6736(25)01186-9"])
+
+    def test_a_break_after_a_hyphen_is_rejoined_too(self):
+        # The other place a URL wraps.
+        self.assertEqual(
+            mailbox.dois_in("https://doi.org/10.1016/S0140-\n6736(25)01186-9"),
+            ["10.1016/S0140-6736(25)01186-9"],
+        )
+
+    def test_prose_after_a_complete_doi_is_not_swallowed(self):
+        """The failure that would actually publish the wrong paper."""
+        self.assertEqual(
+            mailbox.dois_in(f"{DOI}\nSee Comment page 209"), [DOI])
+        self.assertEqual(
+            mailbox.dois_in("10.1038/s41586-026-1\nNature news and views"),
+            ["10.1038/s41586-026-1"])
+
+    def test_a_line_ending_in_a_digit_is_left_alone(self):
+        # Two separate DOIs stacked in a reference list stay separate.
+        self.assertEqual(
+            mailbox.dois_in("10.1038/abc123\n10.1016/xyz789"),
+            ["10.1038/abc123", "10.1016/xyz789"])
+
+    def test_unwrapping_changes_nothing_when_there_is_nothing_to_join(self):
+        for text in ("", "no identifiers here", f"see {DOI} and that is all",
+                     "a line ending in a slash /\nand the next one"):
+            with self.subTest(text=text[:30]):
+                self.assertEqual(mailbox.unwrap_dois(text), text)
+
+    def test_the_wrapped_doi_is_read_off_a_real_pdf(self):
+        """End to end, in the layout that caused it: DOI alone in a column."""
+        try:
+            from reportlab.pdfgen import canvas
+        except ImportError:
+            self.skipTest("reportlab is not installed")
+        buffer = io.BytesIO()
+        pdf = canvas.Canvas(buffer)
+        pdf.drawString(60, 760, "Evaluating the impact of two decades of USAID")
+        pdf.drawString(60, 740, "interventions and projecting the effects")
+        # The masthead sidebar: a narrow column far to the right.
+        pdf.drawString(430, 700, "Lancet 2025; 406: 283-94")
+        pdf.drawString(430, 686, "Published Online")
+        pdf.drawString(430, 672, "https://doi.org/10.1016/")
+        pdf.drawString(430, 658, "S0140-6736(25)01186-9")
+        pdf.showPage()
+        pdf.save()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "lancet.pdf"
+            path.write_bytes(buffer.getvalue())
+            self.assertEqual(add_paper.dois_from_pdf(path),
+                             ["10.1016/S0140-6736(25)01186-9"])
+
+    def test_several_dois_are_refused_by_saying_so(self):
+        """"I could not find a DOI" sends the sender hunting for one that is there."""
+        request = {"subject": "one-off", "note": "n", "dois": [], "urls": [],
+                   "fields": {}, "pdf": "x.pdf"}
+        with mock.patch.object(add_paper, "dois_from_pdf",
+                               return_value=["10.1/a", "10.2/b"]):
+            with self.assertRaises(add_paper.Refused) as caught:
+                add_paper.from_email(request)
+        message = str(caught.exception)
+        self.assertIn("several DOIs", message)
+        self.assertIn("10.1/a", message)
+        self.assertNotIn("could not find a DOI", message)
 
     def test_an_unreadable_pdf_yields_nothing_rather_than_raising(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "broken.pdf"
             path.write_bytes(b"%PDF-1.4 this is not really a pdf")
-            self.assertIsNone(add_paper.doi_from_pdf(path))
+            self.assertEqual(add_paper.dois_from_pdf(path), [])
 
 
 class SenderTests(unittest.TestCase):

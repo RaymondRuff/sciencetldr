@@ -145,19 +145,15 @@ def _front_matter(data: bytes) -> tuple[str, str]:
         return "", ""
 
 
-def doi_from_pdf(path: Path) -> str | None:
-    """The DOI printed on a paper's first pages, if it is there."""
+def dois_from_pdf(path: Path) -> list[str]:
+    """Every DOI printed on a paper's first pages, in the order they appear."""
     try:
         data = Path(path).read_bytes()
     except OSError as exc:
         print(f"[add] could not open the PDF ({exc})")
-        return None
-    found = pdf_mailbox.dois_in(_front_matter(data)[1])
-    if len(found) == 1:
-        return found[0]
-    if found:
-        print(f"[add] the PDF's first pages carry {len(found)} DOIs; not guessing")
-    return None
+        return []
+    return pdf_mailbox.dois_in(_front_matter(data)[1])
+
 
 
 def plausible_title(line: str) -> bool:
@@ -414,7 +410,8 @@ def from_email(request: dict) -> Queued:
             "the email names several DOIs (" + ", ".join(dois[:4])
             + "), so I could not tell which paper you meant. Send just the one."
         )
-    doi = dois[0] if dois else (doi_from_pdf(pdf) if pdf else None)
+    from_pdf = dois_from_pdf(pdf) if (pdf and not dois) else []
+    doi = dois[0] if dois else (from_pdf[0] if len(from_pdf) == 1 else None)
     if doi:
         return add(doi, note=note, pdf=pdf, email_request=False)
 
@@ -427,6 +424,14 @@ def from_email(request: dict) -> Queued:
             "the paper. Put it on a line of its own starting 'URL:'."
         )
     if not url:
+        if len(from_pdf) > 1:
+            # Saying "I could not find a DOI" when several were found sends
+            # the sender looking for something that is already there.
+            raise Refused(
+                "the attached PDF's first pages carry several DOIs ("
+                + ", ".join(from_pdf[:4]) + "), so I could not tell which is the "
+                "paper's own. Put the right one in the email and I will use that."
+            )
         where = " or on the first pages of the attached PDF" if pdf else ""
         raise Refused(
             f"I could not find a DOI in the email{where}. Send the DOI — or, for a "
