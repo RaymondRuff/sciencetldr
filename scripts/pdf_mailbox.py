@@ -178,11 +178,47 @@ def automated(msg: EmailMessage) -> bool:
     return any(msg.get(header) for header in AUTOMATED_HEADERS)
 
 
+# A DOI printed in a journal PDF is routinely broken across two lines,
+# because it is set as a URL in a narrow column and wraps. The Lancet prints
+# it in the masthead sidebar, which pypdf extracts as:
+#
+#     https://doi.org/10.1016/
+#     S0140-6736(25)01186-9
+#
+# DOI_RE needs at least one DOI character after the slash, so it matched
+# nothing at all there — the one-off request was refused for a paper whose DOI
+# was on page one. (Matching nothing is the right failure of the two: a
+# truncated "10.1016/" would have gone to Crossref as a different paper.)
+#
+# Joining is deliberately narrow. The break has to fall inside something
+# already shaped like a DOI, immediately after the slash or a hyphen — the two
+# places a URL wraps — and the next line has to resume with a DOI character.
+# So "...01186-9 / See Comment page 209" is left alone: that line ends in a
+# digit, and swallowing the prose after a complete DOI is the failure that
+# would actually publish the wrong paper.
+DOI_WRAP_RE = re.compile(
+    r"(10\.\d{4,9}/(?:[-._;()/:A-Z0-9]*[-/])?)[ \t]*\n[ \t]*(?=[-._;()/:A-Z0-9])",
+    re.IGNORECASE,
+)
+MAX_DOI_UNWRAPS = 3
+
+
+def unwrap_dois(text: str) -> str:
+    """Rejoin DOIs that a PDF or a mail client broke across a line."""
+    text = text or ""
+    for _ in range(MAX_DOI_UNWRAPS):  # a DOI can wrap more than once in a sidebar
+        joined = DOI_WRAP_RE.sub(r"\1", text)
+        if joined == text:
+            break
+        text = joined
+    return text
+
+
 def dois_in(text: str) -> list[str]:
     """Every distinct DOI in some text, in the order they appear."""
     seen: set[str] = set()
     found: list[str] = []
-    for match in DOI_RE.finditer(text or ""):
+    for match in DOI_RE.finditer(unwrap_dois(text)):
         doi = match.group(0).rstrip(".,;:)>]}\"'")
         if doi.lower() not in seen:
             seen.add(doi.lower())
