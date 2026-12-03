@@ -1,0 +1,42 @@
+{
+  "guid": "47aa0bc0-6029-4797-b216-86722368aa69",
+  "title": "Episode 106: Evaluating the impact of two decades of USAID interventions and projecting the effects of defunding on mortality up to 2030: a retrospective impact evaluation and forecasting analysis",
+  "itunes_title": "Evaluating the impact of two decades of USAID interventions and projecting the effects of defunding on mortality up to 2030: a retrospective impact evaluation and forecasting analysis",
+  "description": "**[Evaluating the impact of two decades of USAID interventions and projecting the effects of defunding on mortality up to 2030: a retrospective impact evaluation and forecasting analysis](https://doi.org/10.1016/S0140-6736(25)01186-9)**\n\n*The Lancet, 2025*\n\nDOI: [10.1016/S0140-6736(25)01186-9](https://doi.org/10.1016/S0140-6736(25)01186-9)\n\n**Question:** How was total USAID funding associated with mortality in 133 low- and middle-income countries in 2001–21, and what might defunding cost by 2030?\n\n**Answer:** The top funding band had 15% lower age-standardised all-cause mortality (RR 0.85) and 32% lower under-5 mortality, with a dose-response and a null injury control. It is a country-level association; other donors' funding is not among the main model's covariates.\n\n**Three takeaways**\n\n1. Across 133 countries, the top band (mean $20.45 per capita per year) had 15% lower all-cause mortality, with a null injury control.\n2. The 91.8 million averted deaths come from one counterfactual model; the narrow interval omits model and confounding uncertainty.\n3. The 14.1 million forecast for 2025–30 reuses the same coefficients and assumes symmetric loss; its own range is 8.5–19.7 million.\n\n---\n\n**Not getting the weekly digest?** Monday's episode is the top paper from our literature digest, emailed free every Monday morning. To subscribe, email [sciencetldrpod@gmail.com](mailto:sciencetldrpod@gmail.com?subject=Subscribe) with **Subscribe** as the subject — just that one word. Every digest carries a one-click unsubscribe link, and the address is never shared.",
+  "pub_date": "Thu, 03 Dec 2026 11:20:13 +0000",
+  "duration_seconds": 504,
+  "episode_number": 106,
+  "episode_type": "full",
+  "explicit": "false",
+  "enclosure_filename": "106-evaluating-the-impact-of-two-decades-of-usaid-interventions.mp3",
+  "enclosure_length_bytes": 6056165,
+  "source_metadata": {
+    "title": "Evaluating the impact of two decades of USAID interventions and projecting the effects of defunding on mortality up to 2030: a retrospective impact evaluation and forecasting analysis",
+    "doi": "10.1016/S0140-6736(25)01186-9",
+    "dice_score": null,
+    "pdf_url": null,
+    "source": "one-off",
+    "digest_excerpt": "Queued by hand, outside the Monday digest and the Friday crawl.\nJournal: The Lancet",
+    "journal": "The Lancet",
+    "authors": [
+      "Daniella Medeiros Cavalcanti",
+      "Lucas de Oliveira Ferreira de Sales",
+      "Andrea Ferreira da Silva",
+      "Elisa Landin Basterra",
+      "Daiana Pena",
+      "Caterina Monti",
+      "Gonzalo Barreix",
+      "Natanael J Silva",
+      "Paula Vaz",
+      "Francisco Saute",
+      "Gonzalo Fanjul",
+      "Quique Bassat",
+      "Denise Naniche",
+      "James Macinko",
+      "Davide Rasella"
+    ],
+    "abstract": "BACKGROUND: The US Agency for International Development (USAID) is the largest funding agency for humanitarian and development aid worldwide. The aim of this study is to comprehensively evaluate the effect of all USAID funding on adult and child mortality over the past two decades and forecast the future effect of its defunding.\n\nMETHODS: In this retrospective impact evaluation integrated with forecasting analysis, we used panel data from 133 countries and territories- including all low-income and middle-income countries (LMICs)-with USAID support ranging from none to very high. First, we used fixed-effects multivariable Poisson models with robust SEs adjusted for demographic, socioeconomic, and health-care factors to estimate the impact of USAID funding on all-age and all-cause mortality from 2001 to 2021. Second, we evaluated its effects by age-specific, sex-specific, and cause-specific groups. Third, we did several sensitivity and triangulation analyses. Lastly, we integrated the retrospective evaluation with validated dynamic microsimulation models to estimate effects up to 2030.\n\nFINDINGS: Higher levels of USAID funding-primarily directed toward LMICs, particularly African countries-were associated with a 15% reduction in age-standardised all-cause mortality (risk ratio [RR] 0·85, 95% CI 0·78-0·93) and a 32% reduction in under-five mortality (RR 0·68, 0·57-0·80). This finding indicates that 91 839 663 (95% CI 85 690 135-98 291 626) all-age deaths, including 30 391 980 (26 023 132-35 482 636) in children younger than 5 years, were prevented by USAID funding over the 21-year study period. USAID funding was associated with a 65% reduction (RR 0·35, 0·29-0·42) in mortality from HIV/AIDS (representing 25·5 million deaths), 51% (RR 0·49, 0·39-0·61) from malaria (8·0 million deaths), and 50% (RR 0·50, 0·40-0·62) from neglected tropical diseases (8·9 million deaths). Significant decreases were also observed in mortality from tuberculosis, nutritional deficiencies, diarrhoeal diseases, lower respiratory infections, and maternal and perinatal conditions. Forecasting models predicted that the current steep funding cuts could result in more than 14 051 750 (uncertainty interval 8 475 990-19 662 191) additional all-age deaths, including 4 537 157 (3 124 796-5 910 791) in children younger than age 5 years, by 2030.\n\nINTERPRETATION: USAID funding has significantly contributed to the reduction in adult and child mortality across low-income and middle-income countries over the past two decades. Our estimates show that, unless the abrupt funding cuts announced and implemented in the first half of 2025 are reversed, a staggering number of avoidable deaths could occur by 2030.\n\nFUNDING: The Spanish Ministry of Science and Innovation, UK Medical Research Council, and EU Horizon Europe.",
+    "source_url": "https://doi.org/10.1016/S0140-6736(25)01186-9"
+  },
+  "source_issue": 160
+}
