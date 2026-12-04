@@ -2,14 +2,30 @@ name: friday-podcast
 
 on:
   schedule:
-    # THURSDAY, for a Friday episode. The pipeline takes a day: a pick made on
-    # day D is written by the routine at 08:00 UTC on D+1, checked at 11:00,
-    # and published about 11:25 UTC — so the pick has to run the day before
-    # the drop. Episode 96 was picked on a Friday and published on Saturday,
-    # which is what this fixes. Thursday 11:00 UTC also leaves hours of slack
-    # for GitHub, which has lately started this schedule four to six hours late.
-    # Off the hour: GitHub delays scheduled runs most at :00.
-    - cron: '8 11 * * 4'
+    # Six ticks across one window, not one tick on one day.
+    #
+    # The writer routine chooses what to write at 08:00 UTC and takes the
+    # oldest Issue whose paper is staged, so only a pick made between Thursday
+    # 08:00 and Friday 08:00 UTC becomes a Friday episode: earlier and it is
+    # written on Thursday, later and the Friday writer has already gone.
+    #
+    # GitHub delivered the old single Thursday 11:08 tick 7h30, 8h20, 8h57,
+    # 20h11, 29h48 and 30h40 late over the six weeks to 2026-12-04 — onto a
+    # Friday three times of the six, and on 2026-12-04 with thirty-six minutes
+    # of the window left. So the window gets several ticks spread across it.
+    # select_friday_paper.py decides which one acts: the first inside the
+    # window picks, the rest find the pick made and stop.
+    #
+    # Hours apart, not minutes: lateness shifts a workflow's whole schedule
+    # together, so email-digest's three Monday crons an hour apart were all
+    # seven to nine hours late on 2026-11-16. Close ticks are one coin tossed
+    # repeatedly; spread ticks are several coins.
+    - cron: '38 8 * * 4'    # Thursday, as soon as the writer has chosen
+    - cron: '8 12 * * 4'
+    - cron: '23 16 * * 4'
+    - cron: '53 20 * * 4'
+    - cron: '18 1 * * 5'    # Friday, still hours before the writer
+    - cron: '43 5 * * 5'    # last chance to be a Friday episode
   workflow_dispatch: {}
 
 permissions:
@@ -41,4 +57,9 @@ jobs:
           # runner-up, rather than whenever the next sweep happens to run.
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           PDF_REQUEST_TO: ${{ secrets.PDF_REQUEST_TO }}
-        run: uv run python scripts/select_friday_paper.py
+        # Started by hand means a pick is wanted now, window or not; the
+        # gate is there to stop the six scheduled ticks tripping over each
+        # other, not to argue with Ray.
+        run: >-
+          uv run python scripts/select_friday_paper.py
+          ${{ github.event_name == 'workflow_dispatch' && '--force' || '' }}

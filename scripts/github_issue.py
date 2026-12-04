@@ -189,6 +189,31 @@ def open_issues_with_label(label: str) -> list[int]:
     return [i["number"] for i in json.loads(out) if "pull_request" not in i]
 
 
+def issues_with_label(label: str, *, state: str = "all", limit: int = 100) -> list[dict]:
+    """Issues carrying this label, newest first, closed ones included.
+
+    REST, so a routine can call it. The API's own `since` parameter filters on
+    updated_at, which is a different question — an Issue opened last week and
+    commented on this morning would pass it — so callers that care about when
+    an Issue was opened get `createdAt` here and compare it themselves.
+    """
+    repo = os.environ.get("GITHUB_REPOSITORY", "RaymondRuff/sciencetldr")
+    out = _run([
+        "gh", "api",
+        f"repos/{repo}/issues?labels={label}&state={state}&per_page={limit}"
+        "&sort=created&direction=desc",
+    ])
+    return [
+        {
+            "number": i["number"],
+            "title": i.get("title", ""),
+            "createdAt": i.get("created_at", ""),
+        }
+        for i in json.loads(out)
+        if "pull_request" not in i
+    ]
+
+
 def parse_metadata(body: str) -> dict | None:
     match = METADATA_RE.search(body)
     if not match:

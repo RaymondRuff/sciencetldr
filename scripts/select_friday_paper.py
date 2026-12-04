@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import requests
@@ -74,6 +75,91 @@ def already_seen_dois() -> set[str]:
 
 # How many surviving candidates to gather before checking their full text.
 MAX_CANDIDATES = 8
+
+# ------------------------------------------------------------------------- #
+# When a Friday pick may be made
+#
+# The writer routine chooses what to write at 08:00 UTC, and takes the oldest
+# Issue whose paper is already staged. So a Friday pick staged before Thursday
+# 08:00 is written on Thursday and drops a day early, and one staged after
+# Friday 08:00 misses the Friday writer and drops a day late. That hour on
+# Thursday to that hour on Friday is the whole of the usable window.
+#
+# GitHub does not deliver this workflow's schedule anywhere near on time. Over
+# the six weeks to 2026-12-04 the single Thursday 11:08 tick arrived 7h30,
+# 8h20, 8h57, 20h11, 29h48 and 30h40 late, landing on a Friday three times of
+# the six; on 2026-12-04 it got in with thirty-six minutes to spare. One tick
+# is not a schedule, so friday-podcast.yml now has several spread across the
+# window and this gate decides which of them acts: the first one inside the
+# window picks, and the rest find the pick made and stop.
+#
+# The ticks are hours apart rather than minutes because lateness shifts a
+# workflow's whole schedule together — email-digest's three Monday crons, an
+# hour apart, were all seven to nine hours late on 2026-11-16. Ticks an hour
+# apart would be the same coin tossed three times.
+# ------------------------------------------------------------------------- #
+WRITER_HOUR_UTC = 8
+THURSDAY = 3
+FRIDAY = 4
+
+
+def next_writer(now: datetime) -> datetime:
+    """When the writer routine next chooses what to write.
+
+    This is the whole mechanism: a paper staged now is written by this run
+    and the episode drops the same day. Everything else here follows from it.
+    """
+    today = now.replace(hour=WRITER_HOUR_UTC, minute=0, second=0, microsecond=0)
+    return today if now < today else today + timedelta(days=1)
+
+
+def pick_window(now: datetime) -> tuple[datetime, datetime, date]:
+    """The window `now` falls in, as [opens, closes), and the day it feeds.
+
+    `closes` is the writer run that would pick a paper staged now, so the day
+    it returns is the day the episode would drop — Friday or otherwise. The
+    window always contains `now` by construction; whether picking is right is
+    a question about which day that is, which why_not_picking() answers.
+    """
+    closes = next_writer(now)
+    return closes - timedelta(days=1), closes, closes.date()
+
+
+def last_pick_at(label: str) -> datetime | None:
+    """When the most recent Issue with this label was opened, or None.
+
+    Closed Issues count: by Friday afternoon Thursday's pick is published and
+    closed, and it still means this week is done.
+    """
+    stamps = []
+    for issue in github_issue.issues_with_label(label):
+        stamp = (issue.get("createdAt") or "").strip()
+        if stamp:
+            stamps.append(datetime.fromisoformat(stamp.replace("Z", "+00:00")))
+    return max(stamps) if stamps else None
+
+
+def why_not_picking(
+    now: datetime,
+    opens: datetime,
+    closes: datetime,
+    friday: date,
+    latest: datetime | None,
+) -> str | None:
+    """Why this run must not pick, or None if it should go ahead."""
+    if closes.weekday() != FRIDAY:
+        return (
+            f"a pick now is written at {closes:%a %Y-%m-%d %H:%M} UTC and drops "
+            f"on {closes:%A} {friday.isoformat()}, not Friday. The window for a "
+            f"Friday episode is Thursday {WRITER_HOUR_UTC:02d}:00 to Friday "
+            f"{WRITER_HOUR_UTC:02d}:00 UTC"
+        )
+    if latest is not None and latest >= opens:
+        return (
+            f"Friday {friday.isoformat()} was already picked at "
+            f"{latest:%a %Y-%m-%d %H:%M} UTC"
+        )
+    return None
 
 
 def already_seen_urls() -> set[str]:
@@ -181,6 +267,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Pick a Friday trending paper.")
     parser.add_argument("--dry-run", action="store_true", help="print pick, do not open issue")
     parser.add_argument(
+        "--force",
+        action="store_true",
+        help="pick whatever the day and whatever has been picked already",
+    )
+    parser.add_argument(
         "--source",
         choices=["pubmed"],
         default="pubmed",
@@ -188,14 +279,41 @@ def main() -> None:
     )
     args = parser.parse_args()
 
+    primary_label = "friday-trending"
+
     if not args.dry_run:
         github_issue.ensure_auth()
+
+    now = datetime.now(timezone.utc)
+    opens, closes, friday = pick_window(now)
+    if args.force:
+        print(f"[select-friday] --force: picking for Friday {friday.isoformat()}")
+    else:
+        try:
+            latest = last_pick_at(primary_label)
+        except Exception as exc:  # noqa: BLE001
+            print(
+                f"[select-friday] could not tell whether this week was picked "
+                f"({exc}); not picking, rather than risk a second Issue. "
+                f"A later tick will try again."
+            )
+            return
+        reason = why_not_picking(now, opens, closes, friday, latest)
+        if reason and not args.dry_run:
+            print(f"[select-friday] not picking: {reason}")
+            return
+        if reason:
+            print(f"[select-friday] DRY RUN — a scheduled run would stop here: {reason}")
+        else:
+            print(
+                f"[select-friday] picking for Friday {friday.isoformat()} "
+                f"({now:%a %H:%M} UTC, window closes {closes:%a %H:%M})"
+            )
 
     seen = already_seen_dois()
     print(f"[select-friday] {len(seen)} DOIs already published or pending")
 
     candidates: list[dict] = []
-    primary_label = "friday-trending"
     print("[select-friday] using PubMed trending")
     candidates = pubmed_candidates(seen)
 

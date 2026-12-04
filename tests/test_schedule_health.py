@@ -276,3 +276,94 @@ class RealWorkflowTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# --------------------------------------------------------------------------- #
+# Lateness
+#
+# For six weeks this report called friday-podcast "delivered 3 of 3 = 100%"
+# while its one Thursday 11:08 tick arrived seven to thirty hours late and
+# landed on a Friday three times of six. daily_slot() returned None for any
+# cron with a day-of-week field, so the lateness of the one schedule the
+# podcast's timing depended on was the one thing nothing could measure.
+# --------------------------------------------------------------------------- #
+
+THURSDAY_1108 = "8 11 * * 4"
+
+
+class LatenessTests(unittest.TestCase):
+    def test_a_weekly_cron_now_has_a_slot(self):
+        slot = sh.cron_slot(THURSDAY_1108)
+        self.assertEqual((slot.hour, slot.minute), (11, 8))
+        self.assertEqual(slot.weekday, 3, "Thursday, counting from Monday as datetime does")
+
+    def test_cron_counts_sunday_as_zero_and_also_as_seven(self):
+        self.assertEqual(sh.cron_slot("0 9 * * 0").weekday, 6)
+        self.assertEqual(sh.cron_slot("0 9 * * 7").weekday, 6)
+        self.assertEqual(sh.cron_slot("0 9 * * 1").weekday, 0)
+
+    def test_a_daily_cron_has_a_slot_with_no_weekday(self):
+        self.assertIsNone(sh.cron_slot("11 14 * * *").weekday)
+
+    def test_a_busy_cron_still_has_no_slot(self):
+        self.assertIsNone(sh.cron_slot("13,43 * * * *"))
+        self.assertIsNone(sh.cron_slot("8 11 * * 1,4"))
+
+    def test_the_six_weeks_of_friday_picks_measure_as_they_looked(self):
+        # The real run starts, from the API. The old report scored this 100%.
+        stamps = [
+            datetime(2026, 11, 12, 18, 38, 15, tzinfo=timezone.utc),
+            datetime(2026, 11, 19, 19, 27, 28, tzinfo=timezone.utc),
+            datetime(2026, 11, 26, 20, 5, 52, tzinfo=timezone.utc),
+            datetime(2026, 12, 4, 7, 19, 15, tzinfo=timezone.utc),
+        ]
+        late = sh.lateness_hours(stamps, [sh.cron_slot(THURSDAY_1108)])
+        self.assertEqual([round(h, 1) for h in late], [7.5, 8.3, 9.0, 20.2])
+
+    def test_a_run_is_attributed_to_its_own_tick_not_the_nearest(self):
+        # 07:19 on the Friday belongs to Thursday's 11:08, twenty hours back —
+        # not to a tick it has not reached yet.
+        slot = sh.cron_slot(THURSDAY_1108)
+        friday = datetime(2026, 12, 4, 7, 19, tzinfo=timezone.utc)
+        self.assertEqual(
+            sh.previous_due(slot, friday),
+            datetime(2026, 12, 3, 11, 8, tzinfo=timezone.utc),
+        )
+
+    def test_a_lone_weekly_tick_is_attributable(self):
+        self.assertTrue(sh.attributable([sh.cron_slot(THURSDAY_1108)]))
+
+    def test_ticks_closer_than_the_limit_are_not_attributable(self):
+        # email-digest's three Monday crons, an hour apart: all three were seven
+        # to nine hours late together on 2026-11-16, so the clock cannot say
+        # which run was which. No number beats a wrong number.
+        slots = [sh.cron_slot(c) for c in ("50 11 * * 1", "50 12 * * 1", "50 13 * * 1")]
+        self.assertFalse(sh.attributable(slots))
+        self.assertEqual(sh.lateness_hours([NOON], slots), [])
+
+    def test_the_end_of_the_week_is_not_a_gap(self):
+        # A Monday 00:30 tick and a Sunday 23:30 tick are an hour apart, around
+        # the end of the week — not 167 hours apart.
+        slots = [sh.cron_slot("30 0 * * 1"), sh.cron_slot("30 23 * * 0")]
+        self.assertFalse(sh.attributable(slots))
+
+    def test_the_report_says_when_lateness_cannot_be_measured(self):
+        data = {
+            "repo": "owner/repo", "days": 7, "from": NOON - DAY, "to": NOON,
+            "workflows": [{
+                "workflow": "w.yml", "crons": ["13,43 * * * *"], "stamps": [NOON],
+                "expected": 10, "delivered": 1, "rate": 0.1, "per_day": 0.1,
+                "median_gap": 0.0, "p90_gap": 0.0, "max_gap": 0.0,
+                "attributable": False, "median_late": 0.0, "max_late": 0.0,
+            }],
+        }
+        self.assertIn("not measurable", sh.as_text(data))
+        self.assertIn("|", sh.as_markdown(data))
+
+    def test_the_summary_warns_that_delivered_is_not_on_time(self):
+        data = {
+            "repo": "owner/repo", "days": 7, "from": NOON - DAY, "to": NOON,
+            "workflows": [],
+        }
+        self.assertIn("Delivery is not punctuality", sh.as_text(data))
+

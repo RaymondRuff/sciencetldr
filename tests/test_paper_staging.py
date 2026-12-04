@@ -158,6 +158,114 @@ class FetchOpenTextTests(unittest.TestCase):
                 doi="10.1/x",
             )
 
+    # ----------------------------------------------------------------- #
+    # The second door to PMC.
+    #
+    # On 2026-12-04 Europe PMC's search answered, naming PMC11487894 for
+    # PROACT 2.0, and then its full-text XML read-timed out and its
+    # open-access PDF render returned 403. The paper was recorded as having
+    # no open full text, the Friday slot went to a paywalled Annals paper,
+    # Ray was emailed for a PDF he should never have been asked for, and
+    # Friday had no episode. The text was in PMC the whole time.
+    # ----------------------------------------------------------------- #
+
+    XML = f"<article><body><p>{BODY}</p></body></article>".encode()
+    ARTICLESET = f"<pmc-articleset><article><body><p>{BODY}</p></body></article></pmc-articleset>".encode()
+
+    def test_ncbi_serves_the_paper_when_europe_pmc_half_fails(self):
+        # Exactly 2026-12-04: the search works, so we know the PMCID, and
+        # then both of Europe PMC's ways of handing over the text fail.
+        found = self.fetch(
+            {
+                paper_text.EUROPEPMC + "/search": pmc_record(open_access=True),
+                paper_text.EUROPEPMC_PDF: FakeResponse(status=403),
+                paper_text.EUROPEPMC + "/PMC123/fullTextXML": requests.Timeout("read timed out"),
+                paper_text.NCBI_EUTILS + "/efetch.fcgi": FakeResponse(content=self.ARTICLESET),
+                "https://doi.org/": FakeResponse(status=403),
+            },
+            doi="10.1/x",
+        )
+        self.assertIsNotNone(found, "an open paper was thrown away over one host's timeout")
+        self.assertEqual(found.provenance, "ncbi-pmc:PMC123")
+
+    def test_a_known_pmcid_is_not_converted_again(self):
+        # Europe PMC's search already said PMC123; asking NCBI to convert the
+        # DOI would be a second request for an answer we have.
+        asked = []
+
+        def get(url, **kwargs):
+            asked.append(url)
+            if url.startswith(paper_text.EUROPEPMC + "/search"):
+                return pmc_record(open_access=False)
+            if url.startswith(paper_text.EUROPEPMC):
+                raise requests.Timeout("read timed out")
+            if url.startswith(paper_text.NCBI_EUTILS):
+                return FakeResponse(content=self.ARTICLESET)
+            return FakeResponse(status=404)
+
+        with mock.patch.object(paper_text.requests, "get", get):
+            found = paper_text.fetch_open_text(doi="10.1/x")
+        self.assertEqual(found.provenance, "ncbi-pmc:PMC123")
+        self.assertFalse(
+            [url for url in asked if url.startswith(paper_text.NCBI_IDCONV)],
+            "converted a DOI whose PMCID was already known",
+        )
+
+    def test_ncbi_answers_when_europe_pmc_cannot_be_reached_at_all(self):
+        # EBI down from the first call, so the PMCID has to come from NCBI too.
+        found = self.fetch(
+            {
+                paper_text.EUROPEPMC: requests.Timeout("read timed out"),
+                paper_text.NCBI_IDCONV: FakeResponse(
+                    payload={"records": [{"pmcid": "PMC999", "doi": "10.1/x"}]}
+                ),
+                paper_text.NCBI_EUTILS + "/efetch.fcgi": FakeResponse(content=self.ARTICLESET),
+                "https://doi.org/": FakeResponse(status=403),
+            },
+            doi="10.1/x",
+        )
+        self.assertEqual(found.provenance, "ncbi-pmc:PMC999")
+
+    def test_a_paper_in_neither_mirror_is_still_a_missing_paper(self):
+        # The second door must not turn "closed" into "down": a paper that is
+        # genuinely paywalled still has to reach the PDF request.
+        found = self.fetch(
+            {
+                paper_text.EUROPEPMC + "/search": FakeResponse(payload={"resultList": {}}),
+                paper_text.NCBI_IDCONV: FakeResponse(payload={"records": [{"doi": "10.1/x"}]}),
+                "https://doi.org/": FakeResponse(status=403),
+            },
+            doi="10.1/x",
+        )
+        self.assertIsNone(found)
+
+    def test_ncbi_is_told_who_we_are_and_never_whose_mailbox(self):
+        # NCBI's docs invite an email address. Ray's is his, not theirs.
+        sent = []
+
+        def get(url, **kwargs):
+            sent.append((url, kwargs.get("params") or {}))
+            if url.startswith(paper_text.NCBI_IDCONV):
+                return FakeResponse(payload={"records": [{"pmcid": "PMC7"}]})
+            if url.startswith(paper_text.NCBI_EUTILS):
+                return FakeResponse(content=self.ARTICLESET)
+            return FakeResponse(status=404)
+
+        with mock.patch.dict(os.environ, {"NCBI_API_KEY": "secret-key"}, clear=False):
+            with mock.patch.object(paper_text.requests, "get", get):
+                paper_text.from_ncbi_pmc("10.1/x")
+
+        ncbi = [params for url, params in sent if "ncbi" in url]
+        self.assertTrue(ncbi)
+        for params in ncbi:
+            self.assertEqual(params.get("tool"), "sciencetldr")
+            self.assertEqual(params.get("api_key"), "secret-key")
+            self.assertNotIn("email", params)
+            self.assertNotIn(
+                "@", " ".join(str(v) for v in params.values()),
+                "an address went to NCBI",
+            )
+
 
 def git(*args, cwd):
     subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True)

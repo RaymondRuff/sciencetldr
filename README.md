@@ -5,7 +5,7 @@ Automation pipeline for the [Science TLDR](https://raymondruff.github.io/science
 ## What this repo does
 
 - **Mondays:** an episode paired with the weekly literature digest. The digest runs across PubMed, bioRxiv and the web on **Sunday**, is emailed to a coworker list, and its top-DICE-scored paper becomes Monday morning's episode.
-- **Fridays:** an episode on the paper being most discussed on PubMed that week. The pick runs **Thursday**. Until 2026-11-29 this was a crawl of r/science with PubMed as the fallback; the subreddit is no longer a source, and episodes that carry the old `friday-reddit` label are history rather than a strand.
+- **Fridays:** an episode on the paper being most discussed on PubMed that week. The pick runs in the window between Thursday's writer and Friday's — six scheduled ticks across it, of which the first one GitHub actually delivers does the work, because a single weekly tick arrived seven to thirty hours late every week for six weeks. Until 2026-11-29 this was a crawl of r/science with PubMed as the fallback; the subreddit is no longer a source, and episodes that carry the old `friday-reddit` label are history rather than a strand.
 - **Any day:** one paper you came across yourself, two ways in — **email** the podcast address with `one-off` starting the subject and either the DOI in the body or the PDF attached, or Actions → **add-paper** and paste the DOI ([`scripts/add_paper.py`](scripts/add_paper.py)). A paper with no DOI, such as an industry white paper, is identified by its link instead: give the link and a `Title:` line, and the hosts name the publisher rather than reading a DOI. Either is an episode the next morning. Emailed requests are answered: you get one reply with the Issue number, or the reason it was not queued. Only the owner's own address may commission an episode, and at most four may be waiting at once.
 
 **Emailed papers are picked up within minutes**, not on GitHub's schedule. An Apps Script on the podcast mailbox rings the pipeline when mail arrives ([`tools/gmail-doorbell/`](tools/gmail-doorbell/)) — GitHub has not started a scheduled run before 08:00 UTC since 2026-11-14, so without it a one-off waited for an afternoon sweep and was written the *following* morning. Actions → **generate-episode** → Run workflow does the same thing by hand, and no longer publishes anything unless you tick the box.
@@ -22,7 +22,7 @@ Nothing waits on a person: an episode goes from pick to feed on its own, and the
 | Piece | Where |
 |---|---|
 | Host characters, register rules, structure | [`prompts/host_dialogue.md`](prompts/host_dialogue.md) |
-| Full-text acquisition (local PDF → Europe PMC → OA PDF → publisher HTML) | [`scripts/paper_text.py`](scripts/paper_text.py) |
+| Full-text acquisition (local PDF → Europe PMC → NCBI PMC → OA PDF → publisher HTML) | [`scripts/paper_text.py`](scripts/paper_text.py) |
 | Script writing + verification pass | [`scripts/generate_script.py`](scripts/generate_script.py) |
 | Speech synthesis (Gemini multi-speaker) | [`scripts/tts_dialogue.py`](scripts/tts_dialogue.py) |
 | Cross-episode memory | [`scripts/memory.py`](scripts/memory.py) |
