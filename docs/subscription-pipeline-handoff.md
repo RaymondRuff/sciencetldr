@@ -173,7 +173,7 @@ Saturday; episode 97's digest ran Monday and published Tuesday. So:
 | Strand | Pick | Episode |
 |---|---|---|
 | digest | **Sunday** 06:00 Pacific (the `WeeklyDigestGenerator` routine) | Monday morning |
-| r/science | **Thursday** 11:00 UTC (`friday-podcast.yml`) | Friday morning |
+| PubMed trending | **Thursday** 08:00–Friday 08:00 UTC, six ticks (`friday-podcast.yml`) | Friday morning |
 
 The morning of the pick day matters when the top paper is paywalled: a PDF
 window closes at 9 pm Pacific *that day*, which is 05:00 UTC the next, and the
@@ -1442,6 +1442,75 @@ that path has carried a few papers.
   (2× write premium), which for a single reuse costs slightly more than not
   caching at all. Every draft pass measured 155–282s, inside the 5-minute
   window. Moot if the API path is retired, but note it before reusing that code.
+
+## Update, 2026-12-04: no Friday episode, and two reasons for it
+
+Ray: "I received an email today requesting a paper PDF for the pubmed trending
+episode. The problem is, exactly like the Monday episode, I want the podcast to
+drop on Friday. So the check should have run Thursday."
+
+It had. The cron was already `8 11 * * 4`. Three things were wrong underneath,
+and the first two each cost the episode on their own.
+
+**The window is one day wide, and nothing was defending it.** The writer routine
+chooses at 08:00 UTC and takes the oldest Issue whose paper is staged, so only a
+pick made between **Thursday 08:00 and Friday 08:00 UTC** becomes a Friday
+episode: earlier and Thursday's writer takes it, later and Friday's writer has
+gone. The Thursday 11:08 tick sat three hours into that window with twenty-one
+hours of margin — and GitHub spent it. Over the six weeks to 2026-12-04 that one
+tick arrived 7h30, 8h20, 8h57, 20h11, 29h48 and 30h40 late, landing on a Friday
+three times of six. On 2026-12-04 it ran at 07:19 with thirty-six minutes left.
+
+So the single tick is now six, spread across the window (`38 8`, `8 12`,
+`23 16`, `53 20` Thursday, `18 1`, `43 5` Friday). `select_friday_paper.py`
+decides which acts: the first inside the window picks, the rest find the pick
+made — from GitHub's own Issue list, not a record that can disagree with it —
+and stop. They are hours apart, not minutes, because lateness shifts a
+workflow's whole schedule together: email-digest's three Monday crons an hour
+apart were all seven to nine hours late on 2026-11-16. Close ticks are one coin
+tossed repeatedly.
+
+**One timeout at EBI made an open paper look paywalled.** Every route to PMC
+went through `www.ebi.ac.uk`. On the 07:19 run Europe PMC's search answered —
+naming `PMC11487894` for PROACT 2.0 — and then its full-text XML read-timed out
+at thirty seconds and its open-access PDF render returned 403. SAGE returned 403
+too, as publishers do. PROACT 2.0 was recorded as having no open full text, the
+slot went to a paywalled Annals paper, and Ray was emailed for a PDF he should
+never have been asked for. The text was in PMC the whole time.
+
+`paper_text.py` now has a second door: NCBI's ID converter and efetch, the same
+open-access corpus from another host, tried wherever Europe PMC was (`resolve()`
+and `fetch_open_text()`), with a shared JATS reader so the two cannot drift
+apart. A PMCID already in hand skips the conversion. NCBI gets `tool=sciencetldr`
+and the key when there is one, and never an email address — theirs to ask for,
+not ours to give. Had this existed, PROACT 2.0 would have been staged at 07:24,
+thirty-six minutes before the writer, and Friday would have had its episode.
+
+**And the monitor said everything was fine.** `schedule_health.py` scored
+friday-podcast "delivered 3 of 3 asked for = 100.0%" every week it drifted,
+because it counted runs and never measured delay — and `daily_slot()` returned
+`None` for any cron with a day-of-week field, so the lateness of the one
+schedule the podcast's timing rested on was the single thing it could not see.
+`cron_slot()` replaces it and handles weekly crons; the report now prints how
+far after its own tick each run started, and says plainly that delivery is not
+punctuality.
+
+It reports lateness only where the clock settles which tick a run belongs to —
+all crons single-valued and consecutive ticks at least six hours apart —
+and prints "not measurable" otherwise, because a number measuring the wrong tick
+is worse than no number. That is honest rather than convenient: the new
+six-tick Friday schedule is itself below that line, so its punctuality is no
+longer the thing to watch. The picker's own log line is
+(`picking for Friday …` / `not picking: …`), and the outcome is whether a Friday
+episode exists.
+
+Turning it on found something new immediately: `schedule-health.yml`'s own
+Monday cron runs a median **12.2 hours** late. The lateness is systemic to
+weekly crons here, not peculiar to Friday.
+
+One cosmetic consequence: friday-podcast's delivery rate reads 16.7% until the
+history catches up with six crons, the same "the crons changed inside this
+window" artefact the report already warns about in the other direction.
 
 ## Repo conventions
 

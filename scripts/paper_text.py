@@ -12,8 +12,11 @@ tries, in order:
      DOI suffix): first one emailed in and saved to the runner's temp
      directory by pdf_mailbox.py, then one committed to `inbox/pdfs/`.
   3. Europe PMC full text XML, for anything in the PMC open-access subset.
-  4. The open-access PDF URL recorded on the Issue.
-  5. The publisher's HTML landing page.
+  4. The same text from NCBI's own PMC, for when Europe PMC is having a
+     bad half hour. Both serve the one open-access corpus; neither is a
+     better copy, they are just separate hosts that fail separately.
+  5. The open-access PDF URL recorded on the Issue.
+  6. The publisher's HTML landing page.
 
 Publishers routinely answer scripted requests with 403 even for open-access
 articles, so (3) and (4) fail often; that is expected, and the caller should
@@ -22,6 +25,7 @@ fall back to asking for a manual PDF drop rather than treating it as an error.
 from __future__ import annotations
 
 import io
+import os
 import re
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
@@ -35,6 +39,20 @@ ROOT = Path(__file__).resolve().parent.parent
 PDF_INBOX = ROOT / "inbox" / "pdfs"
 
 EUROPEPMC = "https://www.ebi.ac.uk/europepmc/webservices/rest"
+
+# PMC has two independent front doors: Europe PMC, at EBI, and NCBI's own
+# eutils. They serve the same open-access corpus, so for full text either
+# will do — which is the point. On 2026-12-04 EBI read-timed out in the
+# middle of the Friday pick and PROACT 2.0 was recorded as having no open
+# full text, while its full text sat in PMC the whole time; the slot went
+# to a paywalled paper and Friday had no episode. One host's bad half hour
+# should not cost an episode, so every PMC lookup here has a second door.
+NCBI_EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
+NCBI_IDCONV = "https://www.ncbi.nlm.nih.gov/pmc/utils/idconv/v1.0/"
+# NCBI asks scripted callers to name a tool, and lifts the rate limit for a
+# key. It also invites an email address: we do not send one. Ray's address
+# is his, and the tool name is enough to be a good citizen.
+NCBI_TOOL = "sciencetldr"
 TIMEOUT = 30
 
 # A browser UA gets through some publisher edge rules; many still refuse.
@@ -155,17 +173,27 @@ def europe_pmc_record(doi: str) -> Optional[dict]:
     return results[0] if results else None
 
 
-def europe_pmc_xml(pmcid: str) -> Optional[tuple[str, str]]:
-    """The body text of a PMC article's full-text XML. Raises on a failed request."""
-    full = requests.get(f"{EUROPEPMC}/{pmcid}/fullTextXML", timeout=TIMEOUT)
-    full.raise_for_status()
-    body = ET.fromstring(full.content).find(".//body")
+def jats_body(content: bytes, provenance: str) -> Optional[tuple[str, str]]:
+    """Body text from a JATS document, or None if it carries no usable body.
+
+    Europe PMC serves a bare <article>; efetch wraps the same article in a
+    <pmc-articleset>. Searching for .//body reaches it in either, so the two
+    doors do not get two parsers that can drift apart.
+    """
+    body = ET.fromstring(content).find(".//body")
     if body is None:
         return None
     text = _clean("\n\n".join(t.strip() for t in body.itertext() if t.strip()))
     if len(text) < MIN_USEFUL_CHARS:
         return None
-    return text, f"europepmc:{pmcid}"
+    return text, provenance
+
+
+def europe_pmc_xml(pmcid: str) -> Optional[tuple[str, str]]:
+    """The body text of a PMC article's full-text XML. Raises on a failed request."""
+    full = requests.get(f"{EUROPEPMC}/{pmcid}/fullTextXML", timeout=TIMEOUT)
+    full.raise_for_status()
+    return jats_body(full.content, f"europepmc:{pmcid}")
 
 
 def from_europe_pmc(doi: str) -> Optional[tuple[str, str]]:
@@ -184,6 +212,62 @@ def from_europe_pmc(doi: str) -> Optional[tuple[str, str]]:
     except Exception as exc:  # noqa: BLE001
         _record(exc)
         print(f"  [paper] Europe PMC lookup failed: {exc}")
+        return None
+
+
+def _ncbi_params(**extra: str) -> dict:
+    """Query parameters for an NCBI call: who we are, and a key if we have one."""
+    params = {"tool": NCBI_TOOL, **extra}
+    key = os.environ.get("NCBI_API_KEY", "").strip()
+    if key:
+        params["api_key"] = key
+    return params
+
+
+def ncbi_pmcid(doi: str) -> Optional[str]:
+    """The PMCID for a DOI, from NCBI's ID converter. Raises on a failed request."""
+    resp = requests.get(
+        NCBI_IDCONV,
+        params=_ncbi_params(ids=doi, format="json"),
+        timeout=TIMEOUT,
+    )
+    resp.raise_for_status()
+    for record in resp.json().get("records", []):
+        pmcid = (record.get("pmcid") or "").strip()
+        if pmcid:
+            return pmcid
+    return None
+
+
+def ncbi_pmc_xml(pmcid: str) -> Optional[tuple[str, str]]:
+    """A PMC article's body text from NCBI efetch. Raises on a failed request."""
+    resp = requests.get(
+        f"{NCBI_EUTILS}/efetch.fcgi",
+        params=_ncbi_params(db="pmc", id=pmcid, retmode="xml"),
+        timeout=TIMEOUT,
+    )
+    resp.raise_for_status()
+    return jats_body(resp.content, f"ncbi-pmc:{pmcid}")
+
+
+def from_ncbi_pmc(doi: str, pmcid: str = "") -> Optional[tuple[str, str]]:
+    """Full text XML from NCBI's PMC — the same corpus as Europe PMC, other host.
+
+    Pass `pmcid` when a lookup has already found one, to skip the conversion;
+    without it the DOI is converted here, so this works when EBI is the thing
+    that is down.
+    """
+    if not doi and not pmcid:
+        return None
+    try:
+        found = pmcid or ncbi_pmcid(doi)
+        if not found:
+            print("  [paper] NCBI PMC: no PMCID for this DOI")
+            return None
+        return ncbi_pmc_xml(found)
+    except Exception as exc:  # noqa: BLE001
+        _record(exc)
+        print(f"  [paper] NCBI PMC lookup failed: {exc}")
         return None
 
 
@@ -247,6 +331,7 @@ def resolve(
         lambda: from_bundle(issue_number),
         lambda: from_local_pdf(doi, issue_number),
         lambda: from_europe_pmc(doi),
+        lambda: from_ncbi_pmc(doi),
         lambda: from_pdf_url(pdf_url),
         lambda: from_publisher_html(doi),
     ):
@@ -366,6 +451,13 @@ def fetch_open_text(*, doi: str = "", pdf_url: str = "") -> Optional[Fetched]:
             xml = None
         if xml and looks_like_full_text(xml[0]):
             return Fetched(*xml)
+
+    # Europe PMC gave nothing usable. It may be down, or the article may not
+    # be open; NCBI answers the same question from another host, and a PMCID
+    # already in hand saves the conversion call.
+    xml = from_ncbi_pmc(doi, pmcid or "")
+    if xml and looks_like_full_text(xml[0]):
+        return Fetched(*xml)
 
     html = from_publisher_html(doi)
     if html and looks_like_full_text(html[0]):

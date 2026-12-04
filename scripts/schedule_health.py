@@ -32,6 +32,7 @@ import re
 import subprocess
 import sys
 from collections import defaultdict
+from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -40,6 +41,13 @@ WORKFLOWS = ROOT / ".github" / "workflows"
 CRON_RE = re.compile(r"^\s*-\s*cron:\s*['\"](?P<cron>[^'\"]+)['\"]", re.MULTILINE)
 PAGE_SIZE = 100
 MAX_PAGES = 5
+
+# Lateness can only be measured where the clock settles which tick a run
+# belongs to. Two ticks four hours apart, with runs arriving eight hours
+# late, cannot be told apart — the confident misattribution this file's
+# header warns about. Six hours between consecutive ticks is the line:
+# below it lateness is not reported at all, rather than reported wrongly.
+MIN_ATTRIBUTION_HOURS = 6
 
 
 def crons_in(path: Path) -> list[str]:
@@ -166,6 +174,9 @@ def report(repo: str, days: int, fetch=gh_runs) -> dict:
         wanted = sum(expected(cron, start, end) for cron in crons)
         stamps = [s for s in fetch(repo, path.name) if start <= s <= end]
         gaps = gaps_hours(stamps)
+        found = [cron_slot(cron) for cron in crons]
+        slots = [slot for slot in found if slot] if all(found) else []
+        late = lateness_hours(sorted(stamps), slots)
         workflows.append(
             {
                 "workflow": path.name,
@@ -178,6 +189,9 @@ def report(repo: str, days: int, fetch=gh_runs) -> dict:
                 "median_gap": percentile(gaps, 0.5),
                 "p90_gap": percentile(gaps, 0.9),
                 "max_gap": max(gaps) if gaps else 0.0,
+                "attributable": attributable(slots),
+                "median_late": percentile(late, 0.5),
+                "max_late": max(late) if late else 0.0,
             }
         )
     return {"repo": repo, "days": days, "from": start, "to": end, "workflows": workflows}
@@ -201,32 +215,122 @@ def as_text(data: dict) -> str:
                 "  (more runs than ticks asked for: the crons changed inside this "
                 "window, so the rate is meaningless here — read the times instead)"
             )
+        if row['attributable'] and row['stamps']:
+            lines.append(
+                f"  late by: median {row['median_late']:.1f} h, "
+                f"worst {row['max_late']:.1f} h"
+            )
+        elif not row['attributable']:
+            lines.append(
+                "  late by: not measurable — its ticks sit close enough together "
+                "that a late run cannot be told from an early one"
+            )
         lines.append(
             f"  gap between runs: median {row['median_gap']:.1f} h, "
             f"90th pct {row['p90_gap']:.1f} h, worst {row['max_gap']:.1f} h"
         )
         lines.append("")
-    lines.append(
+    lines += [
         "A mail or a PDF waits for the next delivered run, so the gap is the "
-        "latency the pipeline actually offers — not the cron interval."
-    )
+        "latency the pipeline actually offers — not the cron interval.",
+        "",
+        "Delivery is not punctuality. The Friday pick was delivered every week "
+        "for six weeks and read 100% here while arriving seven to thirty hours "
+        "late, onto the wrong day three times. Read the lateness, not the rate.",
+    ]
     return "\n".join(lines)
 
 
-def daily_slot(cron: str) -> tuple[int, int] | None:
-    """(hour, minute) if this cron fires once a day, else None.
+@dataclass(frozen=True)
+class Slot:
+    """One tick: a time of day, on every day or on one day of the week."""
 
-    Only then can a run be attributed to a cron at all: with three sweeps a
-    day, well separated, a start time says which one it was. With a cron every
-    half hour it says nothing, which is why this returns None for those.
+    hour: int
+    minute: int
+    weekday: int | None = None  # datetime.weekday(); None means every day
+
+    def minute_of_week(self, day: int) -> int:
+        return day * 1440 + self.hour * 60 + self.minute
+
+
+def cron_slot(cron: str) -> Slot | None:
+    """The single time a cron fires each day or each week, or None.
+
+    daily_slot() answered this for daily crons only, and returned None for
+    anything with a day-of-week field. So nothing measured the Friday pick
+    while its one Thursday tick drifted from seven hours late to thirty over
+    six weeks, landing on a Friday three times — and the report went on
+    calling it 100% delivered, because it was. Delivered, not punctual.
     """
     parts = cron.split()
     if len(parts) != 5:
         return None
     minutes, hours = _field(parts[0], 0, 59), _field(parts[1], 0, 23)
-    if len(minutes) != 1 or len(hours) != 1 or parts[2] != "*" or parts[4] != "*":
+    if len(minutes) != 1 or len(hours) != 1 or parts[2] != "*":
         return None
-    return next(iter(hours)), next(iter(minutes))
+    hour, minute = next(iter(hours)), next(iter(minutes))
+    if parts[4] == "*":
+        return Slot(hour, minute)
+    days = _field(parts[4], 0, 7)
+    if len(days) != 1:
+        return None
+    # cron counts days from Sunday, datetime.weekday() from Monday, and cron
+    # accepts 7 for Sunday as well as 0.
+    return Slot(hour, minute, (next(iter(days)) + 6) % 7)
+
+
+def daily_slot(cron: str) -> tuple[int, int] | None:
+    """(hour, minute) if this cron fires once a day, else None.
+
+    What as_times() needs: a cron that fires at the same time every day, so a
+    run's start time says which one it was. A weekly cron is not that, and
+    nor is one that fires every half hour.
+    """
+    slot = cron_slot(cron)
+    return (slot.hour, slot.minute) if slot and slot.weekday is None else None
+
+
+def previous_due(slot: Slot, stamp: datetime) -> datetime:
+    """The latest tick of `slot` at or before `stamp`."""
+    due = stamp.replace(hour=slot.hour, minute=slot.minute, second=0, microsecond=0)
+    if due > stamp:
+        due -= timedelta(days=1)
+    if slot.weekday is None:
+        return due
+    return due - timedelta(days=(due.weekday() - slot.weekday) % 7)
+
+
+def attributable(slots: list[Slot]) -> bool:
+    """Whether a delivered run can be matched to the tick that asked for it."""
+    if not slots:
+        return False
+    week = sorted(
+        {
+            slot.minute_of_week(day)
+            for slot in slots
+            for day in range(7)
+            if slot.weekday is None or slot.weekday == day
+        }
+    )
+    if len(week) == 1:
+        return True
+    gaps = [b - a for a, b in zip(week, week[1:])]
+    gaps.append(week[0] + 7 * 1440 - week[-1])  # around the end of the week
+    return min(gaps) >= MIN_ATTRIBUTION_HOURS * 60
+
+
+def lateness_hours(stamps: list[datetime], slots: list[Slot]) -> list[float]:
+    """How long after its own tick each delivered run started.
+
+    Empty when the ticks sit too close together to tell apart: a number that
+    might be measuring the wrong tick is worse than no number.
+    """
+    if not attributable(slots):
+        return []
+    return [
+        min((stamp - previous_due(slot, stamp)).total_seconds() / 3600 for slot in slots)
+        for stamp in stamps
+    ]
 
 
 def as_times(data: dict, window_minutes: float = 90) -> str:
@@ -283,13 +387,14 @@ def as_markdown(data: dict) -> str:
     lines = [
         f"### Scheduled-run delivery — last {data['days']} days",
         "",
-        "| workflow | crons | asked | delivered | rate | runs/day | median gap | worst gap |",
-        "|---|---|---:|---:|---:|---:|---:|---:|",
+        "| workflow | crons | asked | delivered | rate | runs/day | worst late | median gap | worst gap |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for row in data["workflows"]:
         lines.append(
             f"| `{row['workflow']}` | `{'`, `'.join(row['crons'])}` | {row['expected']} | "
             f"{row['delivered']} | **{row['rate']:.1%}** | {row['per_day']:.1f} | "
+            f"{('**%.1f h**' % row['max_late']) if row['attributable'] else '—'} | "
             f"{row['median_gap']:.1f} h | {row['max_gap']:.1f} h |"
         )
     lines += [
@@ -298,6 +403,11 @@ def as_markdown(data: dict) -> str:
         "workflow, not per cron: a run does not record which cron started it, "
         "and with runs arriving ten to sixty minutes late the clock cannot tell "
         "a daily sweep from a poll tick.",
+        "",
+        "`worst late` is how far after its own tick the latest run started, and "
+        "is blank where the ticks sit too close together to tell apart. A 100% "
+        "rate with a day of lateness is what six weeks of Friday picks looked "
+        "like here.",
     ]
     return "\n".join(lines)
 

@@ -17,6 +17,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
 import schedule_health  # noqa: E402
+import select_friday_paper as friday  # noqa: E402
 
 WORKFLOWS = Path(__file__).resolve().parent.parent / ".github" / "workflows"
 CRON_RE = re.compile(r"^\s*-\s*cron:\s*[\'\"](?P<cron>[^\'\"]+)[\'\"]", re.MULTILINE)
@@ -185,3 +186,118 @@ class MailingListWorkflowTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# --------------------------------------------------------------------------- #
+# The Friday pick's window
+#
+# A pick becomes a Friday episode only if it is staged between Thursday 08:00
+# and Friday 08:00 UTC, because the writer routine chooses at 08:00 and takes
+# the oldest staged Issue. On 2026-12-04 the one Thursday tick was delivered
+# 20h11 late, at 07:19 on the Friday, with thirty-six minutes of that window
+# left. These are the invariants that keep the margin from vanishing again.
+# --------------------------------------------------------------------------- #
+
+WINDOW_OPENS = friday.THURSDAY * 1440 + friday.WRITER_HOUR_UTC * 60
+WINDOW_CLOSES = WINDOW_OPENS + 1440
+
+
+def tick_offset(cron: str) -> int:
+    """Minutes from Monday 00:00 UTC at which a single-valued cron fires.
+
+    cron counts days from Sunday, datetime.weekday() from Monday, and the
+    two are only ever one apart where it does not matter. Convert.
+    """
+    minute, hour, _, _, weekday = cron.split()
+    return (int(weekday) + 6) % 7 * 1440 + int(hour) * 60 + int(minute)
+
+
+class FridayWindowTests(unittest.TestCase):
+    def setUp(self):
+        self.ticks = sorted(tick_offset(c) for c in crons("friday-podcast.yml"))
+
+    def test_every_tick_lands_inside_the_window(self):
+        self.assertTrue(self.ticks, "the Friday pick has no schedule at all")
+        for cron in crons("friday-podcast.yml"):
+            offset = tick_offset(cron)
+            self.assertGreaterEqual(
+                offset, WINDOW_OPENS,
+                f"{cron} fires before the Thursday writer, so it would drop a day early",
+            )
+            self.assertLess(
+                offset, WINDOW_CLOSES,
+                f"{cron} fires after the Friday writer, so it would drop a day late",
+            )
+
+    def test_the_ticks_are_hours_apart_not_minutes(self):
+        # Lateness moves a workflow's whole schedule together, so ticks close
+        # together are one coin tossed repeatedly.
+        gaps = [b - a for a, b in zip(self.ticks, self.ticks[1:])]
+        self.assertTrue(gaps, "one tick is not a schedule, it is a coin toss")
+        self.assertGreaterEqual(min(gaps), 120, "these ticks will all be late together")
+
+    def test_there_is_a_tick_early_in_the_window_and_one_late_in_it(self):
+        # The early ones carry a day of lateness; the late ones cover the weeks
+        # the early ones are dropped entirely.
+        span = WINDOW_CLOSES - WINDOW_OPENS
+        self.assertLess(
+            self.ticks[0] - WINDOW_OPENS, span // 4,
+            "nothing fires early in the window, so a late delivery has no margin",
+        )
+        self.assertGreater(
+            self.ticks[-1] - WINDOW_OPENS, span * 3 // 4,
+            "nothing fires late in the window, so a dropped early tick loses the week",
+        )
+
+
+class PickGateTests(unittest.TestCase):
+    """Which of the six ticks actually picks."""
+
+    THURSDAY = datetime(2026, 12, 3, tzinfo=timezone.utc)
+    FRIDAY = datetime(2026, 12, 4, tzinfo=timezone.utc)
+
+    def reason(self, now, latest=None):
+        opens, closes, friday_date = friday.pick_window(now)
+        return friday.why_not_picking(now, opens, closes, friday_date, latest)
+
+    def test_the_window_is_the_day_between_two_writers(self):
+        opens, closes, friday_date = friday.pick_window(
+            self.THURSDAY.replace(hour=12)
+        )
+        self.assertEqual(opens, self.THURSDAY.replace(hour=friday.WRITER_HOUR_UTC))
+        self.assertEqual(closes, self.FRIDAY.replace(hour=friday.WRITER_HOUR_UTC))
+        self.assertEqual(friday_date, self.FRIDAY.date())
+
+    def test_the_first_tick_inside_the_window_picks(self):
+        self.assertIsNone(self.reason(self.THURSDAY.replace(hour=8, minute=38)))
+
+    def test_a_later_tick_finds_the_pick_made_and_stops(self):
+        made = self.THURSDAY.replace(hour=8, minute=40)
+        reason = self.reason(self.THURSDAY.replace(hour=20, minute=53), latest=made)
+        self.assertIn("already picked", reason)
+
+    def test_a_tick_before_the_thursday_writer_would_drop_a_day_early(self):
+        reason = self.reason(self.THURSDAY.replace(hour=7))
+        self.assertIn("Thursday", reason)
+
+    def test_a_tick_after_the_friday_writer_would_drop_a_day_late(self):
+        reason = self.reason(self.FRIDAY.replace(hour=9))
+        self.assertIn("Saturday", reason)
+
+    def test_last_week_s_pick_does_not_stop_this_week_s(self):
+        self.assertIsNone(
+            self.reason(
+                self.THURSDAY.replace(hour=9),
+                latest=self.THURSDAY - timedelta(days=7) + timedelta(hours=9),
+            )
+        )
+
+    def test_the_run_of_2026_12_04_was_inside_the_window_after_all(self):
+        # Twenty hours late and it still had thirty-six minutes to spare. The
+        # lateness is not what cost that Friday its episode — the margin is
+        # what this gate and the six ticks are protecting.
+        late = self.FRIDAY.replace(hour=7, minute=19)
+        self.assertIsNone(self.reason(late))
+        _, closes, _ = friday.pick_window(late)
+        self.assertEqual((closes - late), timedelta(minutes=41))
+
