@@ -1,0 +1,34 @@
+{
+  "guid": "dc53c28e-1532-4fb1-b313-5d61e7633a18",
+  "title": "Episode 107: Multimodal large language models converge towards the human-like geometry of abstract emotion",
+  "itunes_title": "Multimodal large language models converge towards the human-like geometry of abstract emotion",
+  "description": "**[Multimodal large language models converge towards the human-like geometry of abstract emotion](https://doi.org/10.1038/s42256-026-01338-1)**\n\n*Nature Machine Intelligence, 2026*\n\nDOI: [10.1038/s42256-026-01338-1](https://doi.org/10.1038/s42256-026-01338-1)\n\n**Question:** Do emotion maps learned from (M)LLMs' unlabelled odd-one-out choices on 2,180 videos resemble human emotion concepts and predict human brain activity?\n\n**Answer:** Both models' 30-axis maps recover human categories and dimensions; the vision model's map matched or beat human rating vectors at predicting fMRI in 5 viewers. That comparator is rating forms, not a human odd-one-out map at equal scale.\n\n**Three takeaways**\n\n1. With no labels, both models' maps placed the true category in the top 3 about 70% of the time (chance 11.1%).\n2. The vision model's map beat human ratings in social-cognitive cortex, with unique variance in all 16 cortical ROIs after visual controls.\n3. Modality is confounded with size and architecture, and no human odd-one-out map was built at matching scale.\n\n---\n\n**Not getting the weekly digest?** Monday's episode is the top paper from our literature digest, emailed free every Monday morning. To subscribe, email [sciencetldrpod@gmail.com](mailto:sciencetldrpod@gmail.com?subject=Subscribe) with **Subscribe** as the subject — just that one word. Every digest carries a one-click unsubscribe link, and the address is never shared.",
+  "pub_date": "Sun, 06 Dec 2026 15:23:55 +0000",
+  "duration_seconds": 514,
+  "episode_number": 107,
+  "episode_type": "full",
+  "explicit": "false",
+  "enclosure_filename": "107-multimodal-large-language-models-converge-towards-the-human.mp3",
+  "enclosure_length_bytes": 6180017,
+  "source_metadata": {
+    "title": "Multimodal large language models converge towards the human-like geometry of abstract emotion",
+    "doi": "10.1038/s42256-026-01338-1",
+    "dice_score": null,
+    "pdf_url": null,
+    "source": "one-off",
+    "digest_excerpt": "Queued by hand, outside the Monday digest and the Friday crawl.\nJournal: Nature Machine Intelligence",
+    "journal": "Nature Machine Intelligence",
+    "authors": [
+      "Changde Du",
+      "Yizhuo Lu",
+      "Zhongyu Huang",
+      "Yi Sun",
+      "Zisen Zhou",
+      "Shaozheng Qin",
+      "Huiguang He"
+    ],
+    "abstract": "",
+    "source_url": "https://doi.org/10.1038/s42256-026-01338-1"
+  },
+  "source_issue": 165
+}

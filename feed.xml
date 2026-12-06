@@ -2899,5 +2899,44 @@
       <itunes:explicit>false</itunes:explicit>
       <pubDate>Thu, 03 Dec 2026 11:20:13 +0000</pubDate>
     </item>
+    <item>
+      <title><![CDATA[Episode 107: Multimodal large language models converge towards the human-like geometry of abstract emotion]]></title>
+      <itunes:title><![CDATA[Multimodal large language models converge towards the human-like geometry of abstract emotion]]></itunes:title>
+      <description><![CDATA[<p><strong><a href="https://doi.org/10.1038/s42256-026-01338-1">Multimodal large language models converge towards the human-like geometry of abstract emotion</a></strong></p>
+<p><em>Nature Machine Intelligence, 2026</em></p>
+<p>DOI: <a href="https://doi.org/10.1038/s42256-026-01338-1">10.1038/s42256-026-01338-1</a></p>
+<p><strong>Question:</strong> Do emotion maps learned from (M)LLMs' unlabelled odd-one-out choices on 2,180 videos resemble human emotion concepts and predict human brain activity?</p>
+<p><strong>Answer:</strong> Both models' 30-axis maps recover human categories and dimensions; the vision model's map matched or beat human rating vectors at predicting fMRI in 5 viewers. That comparator is rating forms, not a human odd-one-out map at equal scale.</p>
+<p><strong>Three takeaways</strong></p>
+<ol>
+<li>With no labels, both models' maps placed the true category in the top 3 about 70% of the time (chance 11.1%).</li>
+<li>The vision model's map beat human ratings in social-cognitive cortex, with unique variance in all 16 cortical ROIs after visual controls.</li>
+<li>Modality is confounded with size and architecture, and no human odd-one-out map was built at matching scale.</li>
+</ol>
+<hr />
+<p><strong>Not getting the weekly digest?</strong> Monday's episode is the top paper from our literature digest, emailed free every Monday morning. To subscribe, email <a href="mailto:sciencetldrpod@gmail.com?subject=Subscribe">sciencetldrpod@gmail.com</a> with <strong>Subscribe</strong> as the subject — just that one word. Every digest carries a one-click unsubscribe link, and the address is never shared.</p>]]></description>
+      <content:encoded><![CDATA[<p><strong><a href="https://doi.org/10.1038/s42256-026-01338-1">Multimodal large language models converge towards the human-like geometry of abstract emotion</a></strong></p>
+<p><em>Nature Machine Intelligence, 2026</em></p>
+<p>DOI: <a href="https://doi.org/10.1038/s42256-026-01338-1">10.1038/s42256-026-01338-1</a></p>
+<p><strong>Question:</strong> Do emotion maps learned from (M)LLMs' unlabelled odd-one-out choices on 2,180 videos resemble human emotion concepts and predict human brain activity?</p>
+<p><strong>Answer:</strong> Both models' 30-axis maps recover human categories and dimensions; the vision model's map matched or beat human rating vectors at predicting fMRI in 5 viewers. That comparator is rating forms, not a human odd-one-out map at equal scale.</p>
+<p><strong>Three takeaways</strong></p>
+<ol>
+<li>With no labels, both models' maps placed the true category in the top 3 about 70% of the time (chance 11.1%).</li>
+<li>The vision model's map beat human ratings in social-cognitive cortex, with unique variance in all 16 cortical ROIs after visual controls.</li>
+<li>Modality is confounded with size and architecture, and no human odd-one-out map was built at matching scale.</li>
+</ol>
+<hr />
+<p><strong>Not getting the weekly digest?</strong> Monday's episode is the top paper from our literature digest, emailed free every Monday morning. To subscribe, email <a href="mailto:sciencetldrpod@gmail.com?subject=Subscribe">sciencetldrpod@gmail.com</a> with <strong>Subscribe</strong> as the subject — just that one word. Every digest carries a one-click unsubscribe link, and the address is never shared.</p>]]></content:encoded>
+      <link>https://raymondruff.github.io/sciencetldr/#episode-107</link>
+      <enclosure url="https://raymondruff.github.io/sciencetldr/episodes/107-multimodal-large-language-models-converge-towards-the-human.mp3" length="6180017" type="audio/mpeg"/>
+      <guid isPermaLink="false">dc53c28e-1532-4fb1-b313-5d61e7633a18</guid>
+      <itunes:duration>514</itunes:duration>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>107</itunes:episode>
+      <podcast:episode>107</podcast:episode>
+      <itunes:explicit>false</itunes:explicit>
+      <pubDate>Sun, 06 Dec 2026 15:23:55 +0000</pubDate>
+    </item>
   </channel>
 </rss>
