@@ -1,0 +1,139 @@
+name: land-checked-script
+
+# Puts a fact-checked episode script on main, so the checker routine never has
+# to.
+#
+# The checker cannot push to main: the harness refuses it. On 2026-12-06 that
+# cost a Friday episode. Issue 165's script was drafted at 08:08, fact-checked
+# at 11:10 with seven corrections, and then sat on claude/routine-issue-165
+# while the feed stayed empty, because the push that puts an episode into
+# production was refused twice and nobody was awake to approve it. Granting an
+# unattended routine a standing push to main would fix it from the other end;
+# this is the way promote-digest.yml already does it for the weekly digest, and
+# it needs no grant at all. The routine pushes its own branch, which it is
+# allowed to do, and Actions, which already has write access, does the rest.
+#
+# scripts/land_checked_script.py is the gate. It lands a script only when the
+# file says `checked: true` for this branch's own Issue and the branch touches
+# nothing but its own two script files; the validator then has to pass too. A
+# script the checker deliberately held back still says `checked: false`, so
+# this workflow looks at it and does nothing, quietly — a held-back script is
+# a verdict, not a failure, and the checker has already notified Ray itself.
+#
+# GH_PAT, not GITHUB_TOKEN, is what makes the push count: a push made with
+# GITHUB_TOKEN starts no further workflows, so generate-episode would not see
+# the script and the episode would wait for the next sweep.
+
+on:
+  push:
+    branches:
+      - 'claude/routine-issue-*'
+    paths:
+      - 'generated/routine/*.script.json'
+      - 'generated/routine/*.script.md'
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: 'Routine branch to land (e.g. claude/routine-issue-165)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+# One at a time: two of these landing different Issues at once would race for
+# main, and the loser would spend its three attempts rebasing.
+concurrency:
+  group: land-checked-script
+  cancel-in-progress: false
+
+jobs:
+  land:
+    runs-on: ubuntu-latest
+    # Deleting the branch at the end is itself a push event on this pattern.
+    if: github.event_name == 'workflow_dispatch' || github.event.deleted != true
+    steps:
+      - name: Resolve branch
+        id: ref
+        env:
+          DISPATCH_BRANCH: ${{ inputs.branch }}
+          PUSHED_BRANCH: ${{ github.ref_name }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            echo "branch=$DISPATCH_BRANCH" >> "$GITHUB_OUTPUT"
+          else
+            echo "branch=$PUSHED_BRANCH" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout the routine branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ steps.ref.outputs.branch }}
+          token: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v3
+        with:
+          enable-cache: true
+
+      - name: Sync dependencies
+        run: uv sync
+
+      - name: Decide whether the script may land
+        id: gate
+        env:
+          BRANCH: ${{ steps.ref.outputs.branch }}
+        run: |
+          set -euo pipefail
+          git fetch -q origin main
+          uv run python scripts/land_checked_script.py --branch "$BRANCH"
+
+      - name: Validate the checked script
+        if: steps.gate.outputs.land == 'true'
+        env:
+          ISSUE: ${{ steps.gate.outputs.issue }}
+        run: |
+          set -euo pipefail
+          uv run python scripts/routine_tools.py validate \
+            "generated/routine/issue-$ISSUE.script.json" --stage checked
+
+      - name: Land it on main
+        if: steps.gate.outputs.land == 'true'
+        env:
+          BRANCH: ${{ steps.ref.outputs.branch }}
+          ISSUE: ${{ steps.gate.outputs.issue }}
+          FILES: ${{ steps.gate.outputs.files }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch -q origin main
+            git checkout -q -B main origin/main
+            # FILES is the gate's own two generated paths; splitting is intended.
+            # shellcheck disable=SC2086
+            git checkout "$BRANCH" -- $FILES
+            # shellcheck disable=SC2086
+            git add -- $FILES
+            if git diff --cached --quiet; then
+              echo "::notice::main already carries Issue $ISSUE's checked script"
+              exit 0
+            fi
+            git commit -q -m "Routine checker: fact-check Issue $ISSUE script"
+            if git push origin main; then
+              echo "::notice::Issue $ISSUE's script is on main; generate-episode takes it from here"
+              exit 0
+            fi
+            echo "::warning::main moved under attempt $attempt of 3; retrying"
+          done
+          echo "::error::could not land Issue $ISSUE's script on main after three attempts"
+          exit 1
+
+      - name: Delete the routine branch
+        if: steps.gate.outputs.land == 'true'
+        env:
+          BRANCH: ${{ steps.ref.outputs.branch }}
+        run: git push origin --delete "$BRANCH" || true

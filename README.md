@@ -68,7 +68,7 @@ GitHub's `schedule` event is best-effort, and on this repository it is much wors
 
 So as of 2026-11-14 the half-hourly mailbox poll no longer shares a workflow with the daily sweeps. The hypothesis under test is that a workflow gets roughly five scheduled runs a day however many it asks for, and that a half-hourly cron therefore spends the budget its own daily sweeps need. If that is right, a workflow asking for three ticks a day should get three, and the publish slot becomes a real time again.
 
-What actually keeps the pipeline moving is events, not schedules: an Issue being labelled, and the checker's script landing on `main`, both fire within seconds. Treat the crons as a safety net.
+What actually keeps the pipeline moving is events, not schedules: an Issue being labelled, and the checker's script landing on `main` — which the checker reaches by pushing its own branch, with `land-checked-script.yml` doing the landing — both fire within seconds. Treat the crons as a safety net.
 
 Run `uv run python scripts/schedule_health.py --days 14 --times`, or Actions → **schedule-health**, for the current numbers.
 
