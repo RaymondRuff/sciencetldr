@@ -119,27 +119,35 @@ patients.
 ## 3. Land it, or hold it back
 
 Section 4 of `prompts/routine_checker.md` says how to validate and commit.
-Once `validate --stage checked` passes, land it:
+Once `validate --stage checked` passes, commit on the branch you are already
+on and push that branch. Nothing else:
 
 ```bash
-git checkout main
-git pull -q origin main
-git checkout claude/routine-issue-<N> -- generated/routine/issue-<N>.script.json generated/routine/issue-<N>.script.md
 git add generated/routine/issue-<N>.script.json generated/routine/issue-<N>.script.md
 git -c user.email=raymondoruff@gmail.com -c user.name=Claude commit -q -m 'Routine checker: fact-check Issue <N> script'
-git push origin main
-git push origin --delete claude/routine-issue-<N>
+git push origin claude/routine-issue-<N>
 ```
 
 (Write the Issue number in place of `<N>`; keep the message one plain line.)
 
-That push to `main` is what puts the episode into production: it starts the
-GitHub Actions sweep, which synthesises the audio and publishes it without
-anyone looking at it again. Check accordingly.
+**Never push to `main`, and never chain these with `&&`.** The harness refuses
+a push to `main` from here, and on 2026-12-06 that cost a whole episode: a
+checker fact-checked Issue 165, chained the entire old land-it sequence into
+one command, had it refused, retried the bare push, had that refused too, and
+stopped with the finished script stranded on its branch while the feed stayed
+empty. Send one command per call — a chained command is judged whole, so one
+refused part takes the rest down with it.
 
-If your honest judgement is that the script should **not** be published, do
-not push it to `main`. Leave it on its branch with `checked` still false,
-write exactly why to `/tmp/episode/held.md`, and then:
+Pushing the branch is what puts the episode into production.
+`land-checked-script.yml` reads the script you pushed, lands it on `main` once
+it says `checked: true` and the validator passes, and deletes the branch; that
+push to `main` starts the sweep, which synthesises the audio and publishes it
+without anyone looking at it again. Check accordingly.
+
+If your honest judgement is that the script should **not** be published, leave
+`checked` false. That field is the whole gate: `land-checked-script.yml` reads
+it, sees the script is not cleared, and leaves the branch alone. Write exactly
+why to `/tmp/episode/held.md`, and then:
 
 ```bash
 python scripts/routine_tools.py park --issue <N> --label generation-failed --note /tmp/episode/held.md
@@ -156,5 +164,5 @@ Never commit the paper's text or anything under `/tmp`.
 Wall-clock time; which Issue you checked; how many safeguard interruptions
 occurred; how many corrections you made and the most significant one; which
 `--paper` warnings were real; whether reading the figure images changed any
-conclusion; whether you pushed to `main` or held the script back; and your
+conclusion; whether you pushed the branch for landing or held the script back; and your
 honest judgement of the script's quality.

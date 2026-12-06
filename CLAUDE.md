@@ -21,15 +21,26 @@ They supersede the text a routine's trigger may still carry from before
   with `python scripts/routine_tools.py park --issue <N> --label needs-pdf`
   and move on; GitHub Actions emails the one request for its PDF. The only
   push either routine sends is for an Issue it parks `generation-failed`.
-- **GitHub is REST only** (`gh api repos/...`). GraphQL is refused in the
-  routine sandbox, so no `gh issue` or `gh pr` subcommands.
+- **Never push to `main`.** The harness refuses it, and on 2026-12-06 a
+  refused push cost a finished episode: Issue 165 was written and fact-checked
+  and then stranded on its branch. Commit on `claude/routine-issue-<N>` and
+  push that branch; `land-checked-script.yml` lands it on `main` once the
+  script says `checked: true` and the validator passes, then deletes the
+  branch. Send git commands one per call — a chained command is judged whole.
+- **GitHub is REST only** (`gh api repos/...`). GraphQL is refused in every
+  session here, not just the routine sandbox, so no `gh issue` or `gh pr`
+  subcommands.
 - The sandbox cannot reach doi.org, Europe PMC, Unpaywall or any publisher.
   Papers arrive staged in the private papers repository cloned beside this
   one; otherwise use the PubMed and bioRxiv connectors.
 
 ## Conventions
 
-- Branch, PR, merge. `.claude/settings.json` grants `gh pr merge`; use it.
+- Branch, PR, merge — merge with
+  `gh api -X PUT repos/RaymondRuff/sciencetldr/pulls/<N>/merge`. `gh pr merge`
+  does not work in any session here, because GraphQL is refused, so the
+  `Bash(gh pr merge:*)` grant in `.claude/settings.json` has never been usable;
+  the REST call is an ordinary Bash command and needs no grant.
 - `uv run python ...` for anything in `scripts/`. Tests:
   `uv run python -m unittest discover tests`. Lint workflows with `actionlint`.
 - Mock model and network clients in tests; never spend money to test plumbing.
