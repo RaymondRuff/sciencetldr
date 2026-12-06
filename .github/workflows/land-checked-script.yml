@@ -23,6 +23,12 @@ name: land-checked-script
 # GH_PAT, not GITHUB_TOKEN, is what makes the push count: a push made with
 # GITHUB_TOKEN starts no further workflows, so generate-episode would not see
 # the script and the episode would wait for the next sweep.
+#
+# This checks out `main`, never the branch it is judging, and fetches that
+# branch as a ref to read. The first version checked out the branch and failed
+# outright, because the gate script does not exist on a branch cut before it
+# was written — but the reason to keep it this way is not convenience. A gate
+# read from the branch under judgement is a gate that branch can rewrite.
 
 on:
   push:
@@ -67,12 +73,21 @@ jobs:
             echo "branch=$PUSHED_BRANCH" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Checkout the routine branch
+      # main, not the branch: the gate must not be readable by what it judges.
+      - name: Checkout main
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          ref: ${{ steps.ref.outputs.branch }}
+          ref: main
           token: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
+
+      - name: Fetch the routine branch as a ref to read
+        env:
+          BRANCH: ${{ steps.ref.outputs.branch }}
+        run: |
+          set -euo pipefail
+          git fetch -q origin "+refs/heads/$BRANCH:refs/heads/$BRANCH"
+          echo "::notice::reading $BRANCH at $(git rev-parse --short "$BRANCH")"
 
       - name: Install uv
         uses: astral-sh/setup-uv@v3
@@ -91,12 +106,18 @@ jobs:
           git fetch -q origin main
           uv run python scripts/land_checked_script.py --branch "$BRANCH"
 
-      - name: Validate the checked script
+      # Off the branch first: main's own copy, if it has one, is the wrong file.
+      - name: Take the script off the branch and validate it
         if: steps.gate.outputs.land == 'true'
         env:
+          BRANCH: ${{ steps.ref.outputs.branch }}
           ISSUE: ${{ steps.gate.outputs.issue }}
+          FILES: ${{ steps.gate.outputs.files }}
         run: |
           set -euo pipefail
+          # FILES is the gate's own two generated paths; splitting is intended.
+          # shellcheck disable=SC2086
+          git checkout "$BRANCH" -- $FILES
           uv run python scripts/routine_tools.py validate \
             "generated/routine/issue-$ISSUE.script.json" --stage checked
 
@@ -112,7 +133,9 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           for attempt in 1 2 3; do
             git fetch -q origin main
-            git checkout -q -B main origin/main
+            # --force: the validate step left the branch's files in the tree,
+            # and a failed attempt may have left a commit. Start from main.
+            git checkout -q --force -B main origin/main
             # FILES is the gate's own two generated paths; splitting is intended.
             # shellcheck disable=SC2086
             git checkout "$BRANCH" -- $FILES

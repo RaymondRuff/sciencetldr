@@ -1568,6 +1568,13 @@ The episode scripts were simply never given the same treatment.
 - it pushes with `GH_PAT`, not `GITHUB_TOKEN`, because a push made with
   `GITHUB_TOKEN` starts no further workflows and `generate-episode` would never
   see the script
+- it checks out `main` and fetches the routine branch as a ref to read, rather
+  than checking out the branch. The first version checked out the branch and
+  failed outright on the first live run, because the gate script does not exist
+  on a branch cut before it was written. The reason to keep it this way is not
+  convenience: a gate read from the branch under judgement is a gate that
+  branch can rewrite. The validator is handed the branch's copy of the script
+  explicitly, since `main`'s own copy, where it has one, is the wrong file
 
 It is deliberately a stronger gate than the digest's. `promote-digest.yml`
 trusts the commit's author email; this one reads the script. An author email is
