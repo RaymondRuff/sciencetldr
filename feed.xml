@@ -2938,5 +2938,46 @@
       <itunes:explicit>false</itunes:explicit>
       <pubDate>Sun, 06 Dec 2026 15:23:55 +0000</pubDate>
     </item>
+    <item>
+      <title><![CDATA[Episode 108: Autoreactive T cell engagers: A precision immunotherapy for antigen-specific elimination of pathogenic T cells in type 1 diabetes]]></title>
+      <itunes:title><![CDATA[Autoreactive T cell engagers: A precision immunotherapy for antigen-specific elimination of pathogenic T cells in type 1 diabetes]]></itunes:title>
+      <description><![CDATA[<p><strong>Monday Immune Engager</strong> — our weekly pick from the latest immune-engager digest.</p>
+<p><strong><a href="https://doi.org/10.1126/sciadv.aei4559">Autoreactive T cell engagers: A precision immunotherapy for antigen-specific elimination of pathogenic T cells in type 1 diabetes</a></strong></p>
+<p><em>Science Advances, 2026</em></p>
+<p>DOI: <a href="https://doi.org/10.1126/sciadv.aei4559">10.1126/sciadv.aei4559</a></p>
+<p><strong>Question:</strong> Can a soluble peptide-HLA fusion delete one autoreactive T cell clone and prevent type 1 diabetes?</p>
+<p><strong>Answer:</strong> ARTEs built on high-affinity altered peptide ligands killed 1E6-TCR+ human T cells at 1 nM and kept all treated NOD mice normoglycaemic — but only in a single-clone transfer model, and native-peptide (208 uM) constructs were inert.</p>
+<p><strong>Three takeaways</strong></p>
+<ol>
+<li>Activity tracked peptide affinity: native PPI (208 uM) and RQF-A (44.4 uM) ARTEs were inert; only RQF-I (0.5 uM) depleted cells.</li>
+<li>Pretreated T cells spared stem-cell-derived HLA-A2+ islets, staying at the rim, with apoptosis at mock baseline across 11-30 islets per group; all protection data are in vitro or in a single-clone transfer model.</li>
+<li>Selectivity is in vitro only: no repertoire sequencing, infection challenge, or comparison against non-specific anti-CD3 depletion.</li>
+</ol>
+<hr />
+<p><strong>Not getting the weekly digest?</strong> Monday's episode is the top paper from our literature digest, emailed free every Monday morning. To subscribe, email <a href="mailto:sciencetldrpod@gmail.com?subject=Subscribe">sciencetldrpod@gmail.com</a> with <strong>Subscribe</strong> as the subject — just that one word. Every digest carries a one-click unsubscribe link, and the address is never shared.</p>]]></description>
+      <content:encoded><![CDATA[<p><strong>Monday Immune Engager</strong> — our weekly pick from the latest immune-engager digest.</p>
+<p><strong><a href="https://doi.org/10.1126/sciadv.aei4559">Autoreactive T cell engagers: A precision immunotherapy for antigen-specific elimination of pathogenic T cells in type 1 diabetes</a></strong></p>
+<p><em>Science Advances, 2026</em></p>
+<p>DOI: <a href="https://doi.org/10.1126/sciadv.aei4559">10.1126/sciadv.aei4559</a></p>
+<p><strong>Question:</strong> Can a soluble peptide-HLA fusion delete one autoreactive T cell clone and prevent type 1 diabetes?</p>
+<p><strong>Answer:</strong> ARTEs built on high-affinity altered peptide ligands killed 1E6-TCR+ human T cells at 1 nM and kept all treated NOD mice normoglycaemic — but only in a single-clone transfer model, and native-peptide (208 uM) constructs were inert.</p>
+<p><strong>Three takeaways</strong></p>
+<ol>
+<li>Activity tracked peptide affinity: native PPI (208 uM) and RQF-A (44.4 uM) ARTEs were inert; only RQF-I (0.5 uM) depleted cells.</li>
+<li>Pretreated T cells spared stem-cell-derived HLA-A2+ islets, staying at the rim, with apoptosis at mock baseline across 11-30 islets per group; all protection data are in vitro or in a single-clone transfer model.</li>
+<li>Selectivity is in vitro only: no repertoire sequencing, infection challenge, or comparison against non-specific anti-CD3 depletion.</li>
+</ol>
+<hr />
+<p><strong>Not getting the weekly digest?</strong> Monday's episode is the top paper from our literature digest, emailed free every Monday morning. To subscribe, email <a href="mailto:sciencetldrpod@gmail.com?subject=Subscribe">sciencetldrpod@gmail.com</a> with <strong>Subscribe</strong> as the subject — just that one word. Every digest carries a one-click unsubscribe link, and the address is never shared.</p>]]></content:encoded>
+      <link>https://raymondruff.github.io/sciencetldr/#episode-108</link>
+      <enclosure url="https://raymondruff.github.io/sciencetldr/episodes/108-autoreactive-t-cell-engagers-a-precision-immunotherapy-for.mp3" length="6069817" type="audio/mpeg"/>
+      <guid isPermaLink="false">2ef3626e-4cc5-4a16-8b71-d0be954c3a93</guid>
+      <itunes:duration>505</itunes:duration>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>108</itunes:episode>
+      <podcast:episode>108</podcast:episode>
+      <itunes:explicit>false</itunes:explicit>
+      <pubDate>Mon, 07 Dec 2026 11:23:20 +0000</pubDate>
+    </item>
   </channel>
 </rss>
