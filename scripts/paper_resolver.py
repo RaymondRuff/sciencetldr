@@ -11,19 +11,25 @@ from typing import Optional
 
 import requests
 
+import paper_text
+
 UNPAYWALL_EMAIL = os.environ.get("UNPAYWALL_EMAIL", "sciencetldrpod@gmail.com")
-NCBI_KEY = os.environ.get("NCBI_API_KEY")
 
 
 def pmid_to_pmcid(pmid: str) -> Optional[str]:
-    params = {"dbfrom": "pubmed", "db": "pmc", "id": pmid, "retmode": "json"}
-    if NCBI_KEY:
-        params["api_key"] = NCBI_KEY
-    resp = requests.get(
-        "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/elink.fcgi",
-        params=params, timeout=20,
+    """The PMCID for a PMID, from NCBI elink.
+
+    Through paper_text.ncbi_get, so it is paced and retried like every other
+    NCBI call here. This sits in the pick path — plan_pick resolves a PDF for
+    each candidate — so an unretried 429 here would cost an episode just as
+    the one in the trending crawl did on 2026-12-11. It also used to read
+    NCBI_API_KEY once at import, which ncbi_get now does per call.
+    """
+    resp = paper_text.ncbi_get(
+        f"{paper_text.NCBI_EUTILS}/elink.fcgi",
+        {"dbfrom": "pubmed", "db": "pmc", "id": pmid, "retmode": "json"},
+        timeout=20,
     )
-    resp.raise_for_status()
     linksets = resp.json().get("linksets", [])
     if not linksets:
         return None

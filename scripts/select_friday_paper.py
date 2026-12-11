@@ -33,6 +33,7 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 import paper_resolver
+import paper_text
 import github_issue
 import select_monday_paper
 import crossref_lookup
@@ -210,12 +211,16 @@ def fetch_pubmed_trending() -> list[dict]:
 
 
 def fetch_doi_for_pmid(pmid: str) -> str:
-    resp = requests.get(
-        "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi",
-        params={"db": "pubmed", "id": pmid, "retmode": "json"},
+    """The DOI for a PMID, via paper_text.ncbi_get so the call is paced and keyed.
+
+    It used to call eutils directly, with no API key, no tool name and no
+    retry, which is what a 429 killed on 2026-12-11.
+    """
+    resp = paper_text.ncbi_get(
+        f"{paper_text.NCBI_EUTILS}/esummary.fcgi",
+        {"db": "pubmed", "id": pmid, "retmode": "json"},
         timeout=20,
     )
-    resp.raise_for_status()
     s = resp.json().get("result", {}).get(pmid, {})
     for aid in s.get("articleids", []):
         if aid.get("idtype") == "doi":
@@ -232,10 +237,25 @@ def pubmed_candidates(seen: set[str], limit: int = MAX_CANDIDATES) -> list[dict]
             f">= {MIN_PUBMED_TRENDING_ENTRIES}. Markup may have changed; aborting."
         )
     found: list[dict] = []
+    refused = 0
     for rank, entry in enumerate(entries[:MAX_PUBMED_CANDIDATES], start=1):
         if len(found) >= limit:
             break
-        doi = fetch_doi_for_pmid(entry["pmid"]) if entry["pmid"] else ""
+        try:
+            doi = fetch_doi_for_pmid(entry["pmid"]) if entry["pmid"] else ""
+        except requests.RequestException as exc:
+            # One PMID that NCBI will not answer for must not cost the whole
+            # Friday, which is exactly what happened on 2026-12-11. Skip it;
+            # if NCBI is refusing everything, the check after the loop fails
+            # the run loudly so the alert fires.
+            refused += 1
+            print(f"[select-friday]  p#{rank} skip (NCBI refused: {exc})")
+            continue
+        if not doi:
+            # No DOI means nothing to de-duplicate, enrich or cite, and the
+            # Issue needs one.
+            print(f"[select-friday]  p#{rank} skip (no DOI): {entry['title'][:70]}")
+            continue
         if doi and doi.lower() in seen:
             print(f"[select-friday]  p#{rank} skip (already seen): {entry['title'][:70]} [{doi}]")
             continue
@@ -255,6 +275,12 @@ def pubmed_candidates(seen: set[str], limit: int = MAX_CANDIDATES) -> list[dict]
                 f"Citation: {entry['journal_citation']}"
             ),
         })
+    if not found and refused:
+        sys.exit(
+            f"NCBI refused all {refused} DOI lookups — no candidate could be "
+            f"resolved. Failing rather than reporting nothing to publish, "
+            f"because those are not the same thing."
+        )
     return found
 
 
