@@ -27,6 +27,8 @@ from __future__ import annotations
 import io
 import os
 import re
+import sys
+import time
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from pathlib import Path
@@ -54,6 +56,20 @@ NCBI_IDCONV = "https://www.ncbi.nlm.nih.gov/pmc/utils/idconv/v1.0/"
 # is his, and the tool name is enough to be a good citizen.
 NCBI_TOOL = "sciencetldr"
 TIMEOUT = 30
+
+# NCBI answers 429 when a caller goes too fast: three requests a second
+# without an API key, ten with one. On 2026-12-11 a single 429 from
+# esummary.fcgi aborted an entire Friday pick, because the trending crawl in
+# select_friday_paper.py called eutils in a tight loop over ten papers with no
+# key, no tool name and no retry — while NCBI_API_KEY sat in the workflow's
+# environment, used only here. The pacing and the retry live in ncbi_get so
+# that every NCBI call in this repo is a good citizen by construction, rather
+# than each call site having to remember.
+NCBI_MIN_INTERVAL = 0.15
+NCBI_TRIES = 4
+NCBI_BACKOFF = 2.0
+NCBI_RETRY_STATUS = (429, 500, 502, 503, 504)
+_ncbi_last_call = 0.0
 
 # A browser UA gets through some publisher edge rules; many still refuse.
 BROWSER_UA = (
@@ -224,14 +240,76 @@ def _ncbi_params(**extra: str) -> dict:
     return params
 
 
+def _sleep(seconds: float) -> None:
+    """Wait — unless we are under a test runner, where waiting is just slowness.
+
+    The retry logic is still exercised by the tests; the ones that care about
+    the delays pass their own `sleep` and assert on what it was asked to wait.
+    Without this, mocked NCBI failures turned a five-second suite into minutes
+    of real backoff. Same test-runner guard as PapersRepo uses.
+    """
+    if "unittest" in sys.modules or "pytest" in sys.modules:
+        return
+    time.sleep(seconds)
+
+
+def _retry_after(resp) -> float:
+    """The Retry-After header in seconds, when NCBI sends one we can believe."""
+    raw = (getattr(resp, "headers", None) or {}).get("Retry-After", "")
+    try:
+        value = float(str(raw).strip())
+    except (TypeError, ValueError):
+        return 0.0
+    return value if 0 < value <= 60 else 0.0
+
+
+def ncbi_get(
+    url: str,
+    params: dict,
+    *,
+    timeout: int = TIMEOUT,
+    tries: int = NCBI_TRIES,
+    get=None,
+    sleep=None,
+    clock=None,
+) -> "requests.Response":
+    """GET an NCBI endpoint: identified, paced, and retried when throttled.
+
+    Raises the last error if every attempt is refused, so a real outage still
+    fails loudly instead of quietly looking like "nothing to publish".
+    """
+    global _ncbi_last_call
+    do_get = get or requests.get
+    do_sleep = sleep or _sleep
+    tick = clock or time.monotonic
+
+    last_error: Optional[Exception] = None
+    for attempt in range(1, max(1, tries) + 1):
+        gap = tick() - _ncbi_last_call
+        if gap < NCBI_MIN_INTERVAL:
+            do_sleep(NCBI_MIN_INTERVAL - gap)
+        resp = do_get(url, params=_ncbi_params(**params), timeout=timeout)
+        _ncbi_last_call = tick()
+        if resp.status_code not in NCBI_RETRY_STATUS:
+            resp.raise_for_status()
+            return resp
+        last_error = requests.HTTPError(
+            f"{resp.status_code} from {url}", response=resp
+        )
+        if attempt >= tries:
+            break
+        wait = _retry_after(resp) or NCBI_BACKOFF * (2 ** (attempt - 1))
+        print(
+            f"  [ncbi] {resp.status_code}; waiting {wait:.1f}s then retrying "
+            f"(attempt {attempt} of {tries})"
+        )
+        do_sleep(wait)
+    raise last_error if last_error else RuntimeError("ncbi_get made no attempt")
+
+
 def ncbi_pmcid(doi: str) -> Optional[str]:
     """The PMCID for a DOI, from NCBI's ID converter. Raises on a failed request."""
-    resp = requests.get(
-        NCBI_IDCONV,
-        params=_ncbi_params(ids=doi, format="json"),
-        timeout=TIMEOUT,
-    )
-    resp.raise_for_status()
+    resp = ncbi_get(NCBI_IDCONV, {"ids": doi, "format": "json"})
     for record in resp.json().get("records", []):
         pmcid = (record.get("pmcid") or "").strip()
         if pmcid:
@@ -241,12 +319,9 @@ def ncbi_pmcid(doi: str) -> Optional[str]:
 
 def ncbi_pmc_xml(pmcid: str) -> Optional[tuple[str, str]]:
     """A PMC article's body text from NCBI efetch. Raises on a failed request."""
-    resp = requests.get(
-        f"{NCBI_EUTILS}/efetch.fcgi",
-        params=_ncbi_params(db="pmc", id=pmcid, retmode="xml"),
-        timeout=TIMEOUT,
+    resp = ncbi_get(
+        f"{NCBI_EUTILS}/efetch.fcgi", {"db": "pmc", "id": pmcid, "retmode": "xml"}
     )
-    resp.raise_for_status()
     return jats_body(resp.content, f"ncbi-pmc:{pmcid}")
 
 
