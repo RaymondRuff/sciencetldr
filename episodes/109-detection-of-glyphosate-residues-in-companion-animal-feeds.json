@@ -1,0 +1,55 @@
+{
+  "guid": "6f46e0ba-9c3d-41b0-b72a-4f6d44bc8ce3",
+  "title": "Episode 109: Trending — Detection of glyphosate residues in companion animal feeds",
+  "itunes_title": "Trending — Detection of glyphosate residues in companion animal feeds",
+  "description": "**Top Trending Friday** — our weekly pick of the most-discussed paper on PubMed this week.\n\n**[Detection of glyphosate residues in companion animal feeds](https://doi.org/10.1016/j.envpol.2018.08.100)**\n\n*Environmental Pollution, 2018*\n\nDOI: [10.1016/j.envpol.2018.08.100](https://doi.org/10.1016/j.envpol.2018.08.100)\n\n**Question:** How much glyphosate is in dog and cat food, and how much might pets ingest?\n\n**Answer:** All 18 feeds tested by ELISA contained glyphosate, 78–2,140 µg/kg dry weight (median 198), within human-food limits. Estimated pet intake at the median is 0.68–2.5% of human ADIs; there is no animal-specific threshold and no mass-spec confirmation.\n\n**Three takeaways**\n\n1. Every one of 18 feeds from 8 brands had detectable glyphosate; 14 fell between 100 and 300 µg/kg.\n2. The high end is fragile: two products exceeded 1,000 µg/kg, and one was high in only one of three lots.\n3. Plant origin rests on a label-fibre correlation (r² = 0.32) that one product carries almost entirely (r² ≈ 0.004 without it, our recalculation from Table 1). The one non-GMO food had more glyphosate than three conventional ones.\n\n---\n\n**Not getting the weekly digest?** Monday's episode is the top paper from our literature digest, emailed free every Monday morning. To subscribe, email [sciencetldrpod@gmail.com](mailto:sciencetldrpod@gmail.com?subject=Subscribe) with **Subscribe** as the subject — just that one word. Every digest carries a one-click unsubscribe link, and the address is never shared.",
+  "pub_date": "Fri, 11 Dec 2026 11:20:02 +0000",
+  "duration_seconds": 502,
+  "episode_number": 109,
+  "episode_type": "full",
+  "explicit": "false",
+  "enclosure_filename": "109-detection-of-glyphosate-residues-in-companion-animal-feeds.mp3",
+  "enclosure_length_bytes": 6029376,
+  "source_metadata": {
+    "title": "Detection of glyphosate residues in companion animal feeds",
+    "doi": "10.1016/j.envpol.2018.08.100",
+    "dice_score": null,
+    "pdf_url": null,
+    "source": "friday-trending",
+    "digest_excerpt": "PubMed Trending #1\nPMID: 30253302\nCitation: Environ Pollut. 2018 Dec;243(Pt B):1113-1118. doi: 10.1016/j.envpol.2018.08.100. Epub 2018 Sep 3.",
+    "pdf_deadline": "2026-12-12T05:00:00Z",
+    "runner_up": {
+      "title": "Systematic Differences in Risk Behaviors and Syphilis Prevalence Across Types of Female Sex Workers",
+      "doi": "10.1097/OLQ.0b013e31823d2e2a",
+      "raw": "PubMed Trending #2\nPMID: 22337106\nCitation: Sex Transm Dis. 2012 Mar;39(3):195-200. doi: 10.1097/OLQ.0b013e31823d2e2a.",
+      "pmid": "22337106",
+      "journal_citation": "Sex Transm Dis. 2012 Mar;39(3):195-200. doi: 10.1097/OLQ.0b013e31823d2e2a.",
+      "rank": 2,
+      "pdf_url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3282016/pdf/"
+    },
+    "stand_ins": [
+      {
+        "title": "Systematic Differences in Risk Behaviors and Syphilis Prevalence Across Types of Female Sex Workers",
+        "doi": "10.1097/OLQ.0b013e31823d2e2a",
+        "raw": "PubMed Trending #2\nPMID: 22337106\nCitation: Sex Transm Dis. 2012 Mar;39(3):195-200. doi: 10.1097/OLQ.0b013e31823d2e2a.",
+        "pmid": "22337106",
+        "journal_citation": "Sex Transm Dis. 2012 Mar;39(3):195-200. doi: 10.1097/OLQ.0b013e31823d2e2a.",
+        "rank": 2,
+        "pdf_url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3282016/pdf/"
+      }
+    ],
+    "authors": [
+      "Jiang Zhao",
+      "Steven Pacenka",
+      "Jing Wu",
+      "Brian K. Richards",
+      "Tammo Steenhuis",
+      "Kenneth Simpson",
+      "Anthony G. Hay"
+    ],
+    "journal": "Environmental Pollution",
+    "abstract": "The widespread adoption of genetically modified, glyphosate-tolerant corn and soybean varieties in US crop production has led to a dramatic increase in glyphosate usage. Though present at or below regulatory limits currently set for human foodstuffs, the concentration of glyphosate in companion animal feed is currently unknown. In the present study, 18 commercial companion animal feeds from eight manufacturers were analyzed for glyphosate residues using ELISA. Every product contained detectable glyphosate residues in the range of 7.83 × 101-2.14 × 103 μg kg-1 dry weight, with the average and medians being 3.57 × 102 and 1.98 × 102 μg kg-1 respectively. Three products were tested for within-bag variation and six were tested for lot to lot variation. Little within-bag variation was found, but the concentration of glyphosate varied by lot in half of the products tested. Glyphosate concentration was significantly correlated with crude fiber content, but not crude fat or crude protein. Average daily intakes by animals consuming feeds containing the median glyphosate concentration are estimated to result in exposures that are 0.68-2.5% of the Allowable Daily Intake (ADI) for humans in the US and EU, which are 1750 and 500 μg kg-1 respectively. Consumption of the most contaminated feed, however, would result in exposure to 7.3% and 25% of the above ADIs, though the relevance of such an exposure to companion animals is currently unknown. Companion animal feeds contained 7.83 × 101-2.14 × 103 μg kg-1 glyphosate which is likely to result in pet exposure that is 4-12 times higher than that of humans on a per Kg basis.",
+    "source_url": "https://doi.org/10.1016/j.envpol.2018.08.100"
+  },
+  "source_issue": 174
+}

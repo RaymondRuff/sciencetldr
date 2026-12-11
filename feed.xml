@@ -2979,5 +2979,46 @@
       <itunes:explicit>false</itunes:explicit>
       <pubDate>Mon, 07 Dec 2026 11:23:20 +0000</pubDate>
     </item>
+    <item>
+      <title><![CDATA[Episode 109: Trending — Detection of glyphosate residues in companion animal feeds]]></title>
+      <itunes:title><![CDATA[Trending — Detection of glyphosate residues in companion animal feeds]]></itunes:title>
+      <description><![CDATA[<p><strong>Top Trending Friday</strong> — our weekly pick of the most-discussed paper on PubMed this week.</p>
+<p><strong><a href="https://doi.org/10.1016/j.envpol.2018.08.100">Detection of glyphosate residues in companion animal feeds</a></strong></p>
+<p><em>Environmental Pollution, 2018</em></p>
+<p>DOI: <a href="https://doi.org/10.1016/j.envpol.2018.08.100">10.1016/j.envpol.2018.08.100</a></p>
+<p><strong>Question:</strong> How much glyphosate is in dog and cat food, and how much might pets ingest?</p>
+<p><strong>Answer:</strong> All 18 feeds tested by ELISA contained glyphosate, 78–2,140 µg/kg dry weight (median 198), within human-food limits. Estimated pet intake at the median is 0.68–2.5% of human ADIs; there is no animal-specific threshold and no mass-spec confirmation.</p>
+<p><strong>Three takeaways</strong></p>
+<ol>
+<li>Every one of 18 feeds from 8 brands had detectable glyphosate; 14 fell between 100 and 300 µg/kg.</li>
+<li>The high end is fragile: two products exceeded 1,000 µg/kg, and one was high in only one of three lots.</li>
+<li>Plant origin rests on a label-fibre correlation (r² = 0.32) that one product carries almost entirely (r² ≈ 0.004 without it, our recalculation from Table 1). The one non-GMO food had more glyphosate than three conventional ones.</li>
+</ol>
+<hr />
+<p><strong>Not getting the weekly digest?</strong> Monday's episode is the top paper from our literature digest, emailed free every Monday morning. To subscribe, email <a href="mailto:sciencetldrpod@gmail.com?subject=Subscribe">sciencetldrpod@gmail.com</a> with <strong>Subscribe</strong> as the subject — just that one word. Every digest carries a one-click unsubscribe link, and the address is never shared.</p>]]></description>
+      <content:encoded><![CDATA[<p><strong>Top Trending Friday</strong> — our weekly pick of the most-discussed paper on PubMed this week.</p>
+<p><strong><a href="https://doi.org/10.1016/j.envpol.2018.08.100">Detection of glyphosate residues in companion animal feeds</a></strong></p>
+<p><em>Environmental Pollution, 2018</em></p>
+<p>DOI: <a href="https://doi.org/10.1016/j.envpol.2018.08.100">10.1016/j.envpol.2018.08.100</a></p>
+<p><strong>Question:</strong> How much glyphosate is in dog and cat food, and how much might pets ingest?</p>
+<p><strong>Answer:</strong> All 18 feeds tested by ELISA contained glyphosate, 78–2,140 µg/kg dry weight (median 198), within human-food limits. Estimated pet intake at the median is 0.68–2.5% of human ADIs; there is no animal-specific threshold and no mass-spec confirmation.</p>
+<p><strong>Three takeaways</strong></p>
+<ol>
+<li>Every one of 18 feeds from 8 brands had detectable glyphosate; 14 fell between 100 and 300 µg/kg.</li>
+<li>The high end is fragile: two products exceeded 1,000 µg/kg, and one was high in only one of three lots.</li>
+<li>Plant origin rests on a label-fibre correlation (r² = 0.32) that one product carries almost entirely (r² ≈ 0.004 without it, our recalculation from Table 1). The one non-GMO food had more glyphosate than three conventional ones.</li>
+</ol>
+<hr />
+<p><strong>Not getting the weekly digest?</strong> Monday's episode is the top paper from our literature digest, emailed free every Monday morning. To subscribe, email <a href="mailto:sciencetldrpod@gmail.com?subject=Subscribe">sciencetldrpod@gmail.com</a> with <strong>Subscribe</strong> as the subject — just that one word. Every digest carries a one-click unsubscribe link, and the address is never shared.</p>]]></content:encoded>
+      <link>https://raymondruff.github.io/sciencetldr/#episode-109</link>
+      <enclosure url="https://raymondruff.github.io/sciencetldr/episodes/109-detection-of-glyphosate-residues-in-companion-animal-feeds.mp3" length="6029376" type="audio/mpeg"/>
+      <guid isPermaLink="false">6f46e0ba-9c3d-41b0-b72a-4f6d44bc8ce3</guid>
+      <itunes:duration>502</itunes:duration>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>109</itunes:episode>
+      <podcast:episode>109</podcast:episode>
+      <itunes:explicit>false</itunes:explicit>
+      <pubDate>Fri, 11 Dec 2026 11:20:02 +0000</pubDate>
+    </item>
   </channel>
 </rss>
