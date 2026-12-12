@@ -10,6 +10,8 @@ from __future__ import annotations
 import json
 import re
 import sys
+from datetime import datetime
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 import markdown
@@ -64,6 +66,10 @@ def description_html(text: str) -> str:
     return markdown.markdown(text)
 
 
+def _published(ep: dict) -> datetime:
+    return parsedate_to_datetime(ep["pub_date"])
+
+
 def enclosure_url(channel: dict, filename: str, site_base_url: str | None = None) -> str:
     """Where an episode's audio is served from.
 
@@ -100,7 +106,10 @@ def build_feed(channel: dict, episodes: list[dict], base_url: str) -> bytes:
     _cdata(ch, "description", channel["description"])
     _sub(ch, "language", channel.get("language", "en"))
     _sub(ch, "copyright", channel.get("copyright", f"© {channel.get('author', '')}"))
-    _sub(ch, "lastBuildDate", episodes[-1]["pub_date"] if episodes else "")
+    # The newest episode's date. This once took the last file of an unsorted
+    # directory listing, so the live feed claimed it was last built in
+    # October 2025 while publishing weekly.
+    _sub(ch, "lastBuildDate", max(episodes, key=_published)["pub_date"] if episodes else "")
     _sub(ch, "generator", "sciencetldr/feed_builder.py")
 
     _sub(ch, _q("itunes", "author"), channel["author"])
@@ -129,7 +138,9 @@ def build_feed(channel: dict, episodes: list[dict], base_url: str) -> bytes:
     if channel.get("podcast_license"):
         _sub(ch, _q("podcast", "license"), channel["podcast_license"])
 
-    for ep in sorted(episodes, key=lambda e: e["episode_number"]):
+    # Episodes 46 and 52 each came over from rss.com twice. The date breaks
+    # the tie, so the feed is the same whatever order the disk lists them in.
+    for ep in sorted(episodes, key=lambda e: (e["episode_number"], _published(e))):
         item = _sub(ch, "item")
         _cdata(item, "title", ep["title"])
         if ep.get("itunes_title"):
