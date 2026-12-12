@@ -36,6 +36,7 @@ from mutagen.mp3 import MP3
 from mutagen.mp4 import MP4
 from slugify import slugify
 
+import audio_store
 import feed_builder
 import github_issue
 
@@ -569,7 +570,19 @@ def show_notes_for(src: Path, metadata: dict, transcript: str | None) -> str:
     return metadata_show_notes(metadata)
 
 
-def publish_one(src: Path, metadata: dict, issue: dict | None) -> dict:
+_FROM_CHANNEL = object()
+
+
+def publish_one(src: Path, metadata: dict, issue: dict | None, store=_FROM_CHANNEL) -> dict:
+    """Publish one inbox file as the next episode.
+
+    `store` is where the audio goes: the AudioStore channel.json names, or
+    None while the audio still lives in the repository. Left out, it is read
+    from channel.json, so no caller can forget it and commit an mp3 that the
+    feed says is in R2.
+    """
+    if store is _FROM_CHANNEL:
+        store = audio_store.from_channel()
     episode_number = next_episode_number()
     paper_title = metadata.get("title", "Untitled")
     series = SERIES.get(metadata.get("source") or "")
@@ -586,6 +599,14 @@ def publish_one(src: Path, metadata: dict, issue: dict | None) -> dict:
     normalize_audio(src, final_mp3, metadata, episode_number)
     duration = mp3_duration_seconds(final_mp3)
     length_bytes = final_mp3.stat().st_size
+
+    if store is not None:
+        # Before the episode's JSON exists: if this raises, there is no feed
+        # entry, the inbox file stays, and the workflow commits nothing.
+        print(f"  • uploading audio to R2 ({length_bytes / 1e6:.1f} MB)")
+        url = store.publish(final_mp3)
+        print(f"  ✓ {url} serves all {length_bytes:,} bytes")
+        final_mp3.unlink()
 
     sidecar = src.with_suffix(".transcript.txt")
     if sidecar.exists():
@@ -626,7 +647,7 @@ def publish_one(src: Path, metadata: dict, issue: dict | None) -> dict:
     )
 
     src.unlink()
-    print(f"  ✓ wrote {final_mp3.name}")
+    print(f"  ✓ published {final_mp3.name}")
     return episode_meta
 
 
@@ -635,6 +656,10 @@ def main() -> None:
     if not audio_files:
         print("No audio files in inbox/, nothing to publish.")
         return
+
+    # Before anything is transcoded: a store channel.json names but this run
+    # cannot reach fails here, with every inbox file untouched.
+    store = audio_store.from_channel()
 
     try:
         pending = github_issue.list_pending_issues()
@@ -647,7 +672,7 @@ def main() -> None:
         metadata, issue = resolve_metadata(src, pending)
         if issue is not None:
             pending.remove(issue)
-        meta = publish_one(src, metadata, issue)
+        meta = publish_one(src, metadata, issue, store=store)
         published.append((meta, issue))
 
     print("\n[feed] regenerating feed.xml")
@@ -655,6 +680,7 @@ def main() -> None:
 
     repo = os.environ.get("GITHUB_REPOSITORY", "RaymondRuff/sciencetldr")
     base_url = f"https://{repo.split('/')[0].lower()}.github.io/{repo.split('/')[1]}/"
+    channel = json.loads(feed_builder.CHANNEL_PATH.read_text(encoding="utf-8"))
 
     for meta, issue in published:
         if issue is None:
@@ -664,7 +690,7 @@ def main() -> None:
             issue["number"],
             f"Published as **Episode {meta['episode_number']}** — feed will update within ~2 minutes.\n\n"
             f"- Permalink: {permalink}\n"
-            f"- Direct MP3: {base_url}episodes/{meta['enclosure_filename']}\n"
+            f"- Direct MP3: {feed_builder.enclosure_url(channel, meta['enclosure_filename'], base_url)}\n"
             f"- GUID: `{meta['guid']}`",
         )
         github_issue.close(issue["number"])

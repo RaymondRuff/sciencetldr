@@ -1602,6 +1602,61 @@ The working route is
 `gh api -X PUT repos/RaymondRuff/sciencetldr/pulls/<N>/merge`, an ordinary Bash
 command that needs no grant at all.
 
+## Update, 2026-12-11: the episode that was published and never served
+
+Episode 109 (Issue 174) went through every stage unattended — writer,
+checker, `land-checked-script.yml`, `publish.yml` — and reached `main` at
+11:20 UTC with a correct feed entry. No listener got it. The `pages build and
+deployment` run for that commit built the site, then failed to deploy it:
+
+    Uploaded artifact size of 1398954729 bytes exceeds the allowed size of 1 GB.
+    Current status: deployment_in_progress   (for ten minutes)
+    Timeout reached, aborting!
+
+The site was 1,364 MB, and 1,359 MB of that was the 111 episode mp3s.
+Everything else Pages serves — feed, cover, index, notes, scripts — is about
+6 MB. The limit had been biting before anyone noticed: the deploy for that
+morning's NCBI fix (`95437e9`) failed the same way, while 12-07's succeeded.
+Near the limit it depends on timing; past it, every publish fails. The newer
+encoding halved episode size (the oldest ten average 16.7 MB, the newest ten
+6.7 MB), but it could not outrun a growing catalogue.
+
+The audio moved to Cloudflare R2:
+
+- `channel.json` names the bucket (`audio_bucket`) and the URL it is served
+  from (`audio_base_url`). The feed builder and the uploader both read those
+  keys, so they cannot disagree. Without them the audio stays in the
+  repository, as before.
+- `scripts/audio_store.py` uploads each new episode during `publish.yml`,
+  then fetches its first byte back from the public URL. It must get a 206
+  (Apple Podcasts requires byte ranges), `audio/mpeg`, and exactly the length
+  the feed will advertise, all before the episode's JSON is written. If
+  `channel.json` names R2 and the run cannot reach it, publishing stops
+  before anything is transcoded.
+- `migrate-audio.yml` moves the back catalogue: one run uploads and verifies
+  all of it and changes nothing; a second, with `cutover`, verifies again,
+  points the feed at R2, deletes the mp3s from `episodes/` and ignores them.
+  Either is safe to repeat.
+- Moving hosts again means changing `audio_base_url`. The GUIDs are
+  `isPermaLink="false"`, so podcast apps key episodes off them, not off
+  URLs: nothing is re-announced or duplicated when enclosures move.
+- R2 charges nothing for reads, which is nearly all of a podcast's traffic,
+  and 1.4 GB sits inside its free storage tier. The credentials are three
+  repository secrets: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`,
+  `R2_SECRET_ACCESS_KEY`.
+- Serve it from a custom domain, not the bucket's `r2.dev` URL: Cloudflare
+  rate-limits `r2.dev` and says it is not for production.
+
+Two keepers:
+
+- **A green `publish` run is not a published episode.** Pages deploys after
+  the commit, in a run nothing here watches. When an episode is missing,
+  look at `pages build and deployment` first.
+- History still holds 1.4 GB of mp3s, so a full-depth clone is slow.
+  Workflows that need no history should check out with `fetch-depth: 1`.
+  Rewriting the history of a public repository behind a live feed was not
+  worth it.
+
 ## Repo conventions
 
 - Branch, PR, merge — nothing straight to `main` except docs.

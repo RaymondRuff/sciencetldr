@@ -14,6 +14,12 @@ permissions:
   contents: write
   issues: write
 
+# migrate-audio.yml shares this group. An episode published while the
+# migration runs would land in the repository after its siblings had left it.
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -68,6 +74,14 @@ jobs:
           # not an archive.
           GH_PAT: ${{ secrets.GH_PAT }}
           PAPERS_REPO: ${{ vars.PAPERS_REPO || 'RaymondRuff/sciencetldr-papers' }}
+          # Episode audio is served from R2 once channel.json names a bucket:
+          # Pages will not deploy a site over 1 GB, and the mp3s outgrew it.
+          # With a bucket named and these missing, publishing stops before
+          # anything is transcoded rather than write a feed entry for audio
+          # that is nowhere. See scripts/audio_store.py.
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
         run: uv run python scripts/publish_episode.py
 
       - name: Commit episode + feed

@@ -50,6 +50,11 @@ They supersede the text a routine's trigger may still carry from before
 - Never commit a paper's text, a PDF, or anything under `/tmp`. The papers
   repository is a private staging area for other people's copyrighted work,
   not an archive.
+- Never commit an episode mp3. Audio is served from Cloudflare R2, at
+  `channel.json`'s `audio_base_url`, because GitHub Pages will not deploy a
+  site over 1 GB: on 2026-12-11 the mp3s took it to 1.4 GB and episode 109
+  never reached the feed. `publish.yml` uploads each episode;
+  `scripts/audio_store.py` explains the rest.
 - In dialogue every number is spelled out in words; the validator enforces it.
   Show notes, read on a screen, use digits.
 - The hosts are fair but sceptical — never credulous about a paper's claims.

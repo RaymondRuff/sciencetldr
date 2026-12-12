@@ -10,6 +10,8 @@ from __future__ import annotations
 import json
 import re
 import sys
+from datetime import datetime
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 import markdown
@@ -64,6 +66,27 @@ def description_html(text: str) -> str:
     return markdown.markdown(text)
 
 
+def _published(ep: dict) -> datetime:
+    return parsedate_to_datetime(ep["pub_date"])
+
+
+def enclosure_url(channel: dict, filename: str, site_base_url: str | None = None) -> str:
+    """Where an episode's audio is served from.
+
+    From channel.json's audio_base_url once it names one (R2: Pages will not
+    deploy a site over 1 GB, and the audio alone outgrew that — see
+    scripts/audio_store.py); from the site itself until then. Either way the
+    path is episodes/<file>, so moving hosts changes only the base.
+
+    The GUIDs are not permalinks, so apps keep their episodes when this moves:
+    nothing is re-announced or duplicated.
+    """
+    base = channel.get("audio_base_url") or site_base_url or channel["base_url"]
+    if not base.endswith("/"):
+        base += "/"
+    return f"{base}episodes/{filename}"
+
+
 def build_feed(channel: dict, episodes: list[dict], base_url: str) -> bytes:
     rss = etree.Element(
         "rss",
@@ -83,7 +106,10 @@ def build_feed(channel: dict, episodes: list[dict], base_url: str) -> bytes:
     _cdata(ch, "description", channel["description"])
     _sub(ch, "language", channel.get("language", "en"))
     _sub(ch, "copyright", channel.get("copyright", f"© {channel.get('author', '')}"))
-    _sub(ch, "lastBuildDate", episodes[-1]["pub_date"] if episodes else "")
+    # The newest episode's date. This once took the last file of an unsorted
+    # directory listing, so the live feed claimed it was last built in
+    # October 2025 while publishing weekly.
+    _sub(ch, "lastBuildDate", max(episodes, key=_published)["pub_date"] if episodes else "")
     _sub(ch, "generator", "sciencetldr/feed_builder.py")
 
     _sub(ch, _q("itunes", "author"), channel["author"])
@@ -112,7 +138,9 @@ def build_feed(channel: dict, episodes: list[dict], base_url: str) -> bytes:
     if channel.get("podcast_license"):
         _sub(ch, _q("podcast", "license"), channel["podcast_license"])
 
-    for ep in sorted(episodes, key=lambda e: e["episode_number"]):
+    # Episodes 46 and 52 each came over from rss.com twice. The date breaks
+    # the tie, so the feed is the same whatever order the disk lists them in.
+    for ep in sorted(episodes, key=lambda e: (e["episode_number"], _published(e))):
         item = _sub(ch, "item")
         _cdata(item, "title", ep["title"])
         if ep.get("itunes_title"):
@@ -121,9 +149,8 @@ def build_feed(channel: dict, episodes: list[dict], base_url: str) -> bytes:
         _cdata(item, "description", notes)
         _cdata(item, _q("content", "encoded"), notes)
         _sub(item, "link", f"{base_url}#episode-{ep['episode_number']:03d}")
-        enclosure_url = f"{base_url}episodes/{ep['enclosure_filename']}"
         _sub(item, "enclosure", attrib={
-            "url": enclosure_url,
+            "url": enclosure_url(channel, ep["enclosure_filename"], base_url),
             "length": str(ep["enclosure_length_bytes"]),
             "type": "audio/mpeg",
         })
@@ -138,18 +165,22 @@ def build_feed(channel: dict, episodes: list[dict], base_url: str) -> bytes:
     return etree.tostring(rss, pretty_print=True, xml_declaration=True, encoding="UTF-8")
 
 
-def main() -> None:
-    channel = json.loads(CHANNEL_PATH.read_text(encoding="utf-8"))
+def write_feed(channel_path: Path, episodes_dir: Path, output_path: Path) -> None:
+    channel = json.loads(channel_path.read_text(encoding="utf-8"))
     episodes = [
         json.loads(p.read_text(encoding="utf-8"))
-        for p in EPISODES_DIR.glob("*.json")
+        for p in episodes_dir.glob("*.json")
     ]
     base_url = channel["base_url"]
     if not base_url.endswith("/"):
         base_url += "/"
     xml = build_feed(channel, episodes, base_url)
-    OUTPUT_PATH.write_bytes(xml)
-    print(f"Wrote {OUTPUT_PATH} with {len(episodes)} episodes")
+    output_path.write_bytes(xml)
+    print(f"Wrote {output_path} with {len(episodes)} episodes")
+
+
+def main() -> None:
+    write_feed(CHANNEL_PATH, EPISODES_DIR, OUTPUT_PATH)
 
 
 if __name__ == "__main__":
