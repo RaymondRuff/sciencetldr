@@ -1,0 +1,90 @@
+name: migrate-audio
+
+# Moves episode audio out of the repository into Cloudflare R2. GitHub Pages
+# will not deploy a site over 1 GB, and by 2026-12-11 the mp3s alone were
+# 1,359 MB of a 1,364 MB site: episode 109 was published to main that day and
+# never reached a listener, because the Pages deploy timed out on 1.4 GB.
+#
+# Run it twice. First without cutover: it uploads every episode, fetches each
+# back from the public URL, and changes nothing in the repository. Then with
+# cutover: it verifies again, points the feed at R2 and removes the mp3s
+# from main, which brings the site back to about 6 MB.
+#
+# Safe to repeat at any point; see scripts/migrate_audio.py.
+
+on:
+  workflow_dispatch:
+    inputs:
+      public_base_url:
+        description: 'Public URL the bucket is served from, e.g. https://audio.example.com/'
+        required: true
+        type: string
+      bucket:
+        description: 'R2 bucket name'
+        required: true
+        default: sciencetldr-audio
+        type: string
+      cutover:
+        description: 'After verifying every episode, point the feed at R2 and remove the mp3s from main'
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+# Shared with publish.yml: no episode can be published halfway through.
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          # The mp3s are in the tree. History holds another 1.4 GB of them
+          # and nothing here needs it.
+          fetch-depth: 1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v3
+        with:
+          enable-cache: true
+
+      - name: Sync dependencies
+        run: uv sync
+
+      - name: Upload and verify every episode
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          # Inputs reach the shell as variables, never spliced into the script.
+          PUBLIC_BASE_URL: ${{ inputs.public_base_url }}
+          BUCKET: ${{ inputs.bucket }}
+          CUTOVER: ${{ inputs.cutover }}
+        run: |
+          args=(--bucket "$BUCKET" --public-base-url "$PUBLIC_BASE_URL")
+          if [ "$CUTOVER" = "true" ]; then args+=(--cutover); fi
+          uv run python scripts/migrate_audio.py "${args[@]}"
+
+      - name: Commit the cutover
+        if: inputs.cutover
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A episodes/ channel.json feed.xml .gitignore
+          if git diff --cached --quiet; then
+            echo "::notice::main already serves its audio from R2"
+            exit 0
+          fi
+          git commit -q -m "Serve episode audio from R2: Pages will not deploy 1.4 GB"
+          # No retry: if main moved, re-run the workflow. It re-checks every
+          # episode, including any published in between, before cutting over.
+          git push origin HEAD:main
+          echo "::notice::the feed now points at R2; the next Pages deploy is about 6 MB"

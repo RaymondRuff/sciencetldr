@@ -161,7 +161,9 @@ metadata in this order:
 4. Watch the **Actions** tab — `publish` runs and within ~2 min:
    - CrossRef returns the canonical title
    - ffmpeg transcodes, normalizes to -16 LUFS, stamps ID3 tags (title, artist, album, genre)
-   - The episode lands in `episodes/NNN-<slug>.mp3`
+   - The episode's audio is uploaded to R2 as `episodes/NNN-<slug>.mp3` and
+     fetched back from its public URL; its metadata lands in
+     `episodes/NNN-<slug>.json` (see `scripts/audio_store.py`)
    - `feed.xml` updates
    - The audio is removed from `inbox/`
 5. Once verified, revert the test commit:
