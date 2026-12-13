@@ -12,6 +12,15 @@ name: email-digest
 # it, the rest find it recorded and stop. Scheduled runs here are delivered
 # late and sometimes not at all — see scripts/schedule_health.py — and if all
 # three are dropped, `mailing_list.py pending` opens an Issue about it.
+#
+# Since 2026-12 the Cloudflare clock starts all three on the minute
+# (cloudflare/clock/schedule.json). GitHub keeps one backstop, after the
+# clock's last, for when the clock is down.
+# A run the Cloudflare clock starts is titled with its slot, which is how the
+# clock tells a slot it has started from one it has not. Any other run keeps
+# GitHub's usual title. See cloudflare/clock/README.md.
+run-name: ${{ inputs.slot && format('{0} · clock {1}', github.workflow, inputs.slot) || '' }}
+
 on:
   # The mailing-list poll asks for the send when it notices the digest is
   # unsent and Monday's windows have closed. That poll's schedule is actually
@@ -22,9 +31,7 @@ on:
   repository_dispatch:
     types: [digest]
   schedule:
-    - cron: '50 11 * * 1'
-    - cron: '50 12 * * 1'
-    - cron: '50 13 * * 1'
+    - cron: '20 14 * * 1'
   workflow_dispatch:
     inputs:
       digest_file:
@@ -36,9 +43,20 @@ on:
         required: false
         type: boolean
         default: false
+      slot:
+        description: 'Set by the Cloudflare clock; leave blank'
+        required: false
+        default: ''
 
 permissions:
   contents: read
+
+# The sent record is read at the start of a run and written at the end, so two
+# runs at once could both send. A clock tick, a GitHub backstop and the
+# mailing-list poll's request can all arrive together; this queues them.
+concurrency:
+  group: email-digest
+  cancel-in-progress: false
 
 jobs:
   email:

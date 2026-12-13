@@ -71,6 +71,9 @@ is merged, and open review pull requests.
 | `GEMINI_API_KEY` | from [Google AI Studio](https://aistudio.google.com/apikey) — required for episode audio |
 | `PDF_REQUEST_TO` | your personal email — where PDF requests are sent, and a sender whose PDF replies are accepted |
 | `PDF_SENDER_ALLOWLIST` | optional: extra comma-separated addresses allowed to reply with PDFs |
+| `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | the Cloudflare account and an R2 token for the `sciencetldr-audio` bucket, where episode audio is served from (see `scripts/audio_store.py`) |
+| `CLOUDFLARE_API_TOKEN` | a Cloudflare token from the **Edit Cloudflare Workers** template, which deploys the clock (see `cloudflare/clock/README.md`) |
+| `CLOCK_GITHUB_TOKEN` | a fine-grained GitHub token for this repository only, with **Actions: Read and write** and nothing else, which the clock starts workflows with |
 
 Optional repository **variable** (Settings → Secrets and variables → Actions → Variables):
 
@@ -249,3 +252,4 @@ meant to be hand-edited when you disagree with it.
 - **If the digest runs over Pro plan budget:** tune the routine's model or effort settings at claude.ai. The routine bills against the Pro plan, not the API.
 - **If PubMed trending breaks:** the friday workflow will fail loudly with "Only parsed N trending entries". Update the CSS selector in [scripts/select_friday_paper.py](scripts/select_friday_paper.py).
 - **Manual override:** any workflow can be triggered on demand via the Actions tab "Run workflow" button.
+- **Schedules:** the Cloudflare clock (`cloudflare/clock/`) starts every scheduled workflow on the minute; GitHub's own crons are backstops. Leave the `slot` box blank when running a workflow by hand.

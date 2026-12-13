@@ -10,6 +10,17 @@ name: schedule-health
 # convenience and, fittingly, is itself subject to the thing being measured.
 # It reads the API and writes to the run summary. It sends nothing and commits
 # nothing.
+#
+# Since 2026-12 the Cloudflare clock starts it, Monday 09:23 UTC, and it
+# measures the clock beside GitHub: GitHub's crons are only backstops now,
+# so most of what this used to count is the clock's to deliver. It has no
+# GitHub cron of its own; a week without the report is not an outage, and
+# the listener check is what notices a stopped clock.
+
+# A run the Cloudflare clock starts is titled with its slot, which is how the
+# clock tells a slot it has started from one it has not. Any other run keeps
+# GitHub's usual title. See cloudflare/clock/README.md.
+run-name: ${{ inputs.slot && format('{0} · clock {1}', github.workflow, inputs.slot) || '' }}
 
 on:
   workflow_dispatch:
@@ -18,8 +29,10 @@ on:
         description: 'How many days to measure'
         required: false
         default: '14'
-  schedule:
-    - cron: '23 9 * * 1'   # Monday morning, off the hour
+      slot:
+        description: 'Set by the Cloudflare clock; leave blank'
+        required: false
+        default: ''
 
 permissions:
   actions: read

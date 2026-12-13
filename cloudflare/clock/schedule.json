@@ -1,0 +1,73 @@
+{
+  "repo": "RaymondRuff/sciencetldr",
+  "ref": "main",
+  "jobs": [
+    {
+      "workflow": "mailing-list.yml",
+      "cron": "9,24,39,54 * * * *",
+      "inputs": { "sync": "false" },
+      "catchup_minutes": 10,
+      "why": "The PDF and subscribe mailbox. The next poll is fifteen minutes away, so a missed one is not worth catching up."
+    },
+    {
+      "workflow": "listener-check.yml",
+      "cron": "4,19,34,49 * * * *",
+      "token_expiry": true,
+      "catchup_minutes": 10,
+      "why": "The watchman: what a listener gets, and whether this clock is still running."
+    },
+    {
+      "workflow": "generate-episode.yml",
+      "cron": "17 5 * * *",
+      "inputs": { "publish": "false" },
+      "catchup_minutes": 60,
+      "why": "Full sweep that closes expired PDF windows."
+    },
+    {
+      "workflow": "generate-episode.yml",
+      "cron": "28 7 * * *",
+      "inputs": { "publish": "false" },
+      "catchup_minutes": 60,
+      "why": "Second chance at that, just before the writer."
+    },
+    {
+      "workflow": "generate-episode.yml",
+      "cron": "11 14 * * *",
+      "inputs": { "publish": "true" },
+      "catchup_minutes": 120,
+      "why": "Full sweep, and the day's publish slot for a waiting draft."
+    },
+    {
+      "workflow": "friday-podcast.yml",
+      "cron": "38 8 * * 4",
+      "inputs": { "force": "false" },
+      "catchup_minutes": 60,
+      "why": "Thursday, as soon as the writer has chosen. The later slots are retries; the picker's own gate makes them no-ops once it has picked."
+    },
+    { "workflow": "friday-podcast.yml", "cron": "8 12 * * 4", "inputs": { "force": "false" }, "catchup_minutes": 60 },
+    { "workflow": "friday-podcast.yml", "cron": "23 16 * * 4", "inputs": { "force": "false" }, "catchup_minutes": 60 },
+    { "workflow": "friday-podcast.yml", "cron": "53 20 * * 4", "inputs": { "force": "false" }, "catchup_minutes": 60 },
+    { "workflow": "friday-podcast.yml", "cron": "18 1 * * 5", "inputs": { "force": "false" }, "catchup_minutes": 60 },
+    {
+      "workflow": "friday-podcast.yml",
+      "cron": "43 5 * * 5",
+      "inputs": { "force": "false" },
+      "catchup_minutes": 60,
+      "why": "Last chance to be a Friday episode."
+    },
+    {
+      "workflow": "email-digest.yml",
+      "cron": "50 11 * * 1",
+      "catchup_minutes": 30,
+      "why": "Monday digest. The two later slots are retries; a digest is emailed once whatever starts it."
+    },
+    { "workflow": "email-digest.yml", "cron": "50 12 * * 1", "catchup_minutes": 30 },
+    { "workflow": "email-digest.yml", "cron": "50 13 * * 1", "catchup_minutes": 30 },
+    {
+      "workflow": "schedule-health.yml",
+      "cron": "23 9 * * 1",
+      "catchup_minutes": 180,
+      "why": "Monday report on how many slots GitHub and this clock each delivered."
+    }
+  ]
+}

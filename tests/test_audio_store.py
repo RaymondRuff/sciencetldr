@@ -278,7 +278,6 @@ class PublishOneTests(unittest.TestCase):
             "EPISODES_DIR": self.episodes,
             "normalize_audio": lambda src, dest, meta, n: dest.write_bytes(b"ID3" + b"\0" * 997),
             "mp3_duration_seconds": lambda p: 502,
-            "transcribe_audio": lambda p: None,
             "show_notes_for": lambda src, meta, transcript: "notes",
         }.items():
             patcher = mock.patch.object(pe, name, value)

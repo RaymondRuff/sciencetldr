@@ -49,12 +49,25 @@ def count_from(body: str) -> int:
     return 1
 
 
+# What a failure means, for a workflow where it is not "the pipeline stopped".
+INTROS = {
+    "listener-check": (
+        "The **listener check** found something a listener would notice, or that "
+        "the Cloudflare clock has stopped. The end of the failed log says what."
+    ),
+}
+
+
 def render_body(*, workflow: str, run_url: str, event: str, count: int, first: str, log: str) -> str:
     now = datetime.now(tz=timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    tail = f"\n\n<details><summary>End of the failed log</summary>\n\n```\n{log}\n```\n</details>" if log else ""
-    return (
+    tail = f"\n\n<details open><summary>End of the failed log</summary>\n\n```\n{log}\n```\n</details>" if log else ""
+    intro = INTROS.get(
+        workflow,
         f"The **{workflow}** workflow is failing. Nothing downstream of it will run "
-        "until it is fixed.\n\n"
+        "until it is fixed.",
+    )
+    return (
+        f"{intro}\n\n"
         f"**First failed:** {first}\n"
         f"**Latest failure:** {now}, [{event} run]({run_url})\n"
         f"**Failed runs:** {count}\n\n"

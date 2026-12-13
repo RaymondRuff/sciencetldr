@@ -42,7 +42,13 @@ They supersede the text a routine's trigger may still carry from before
   `Bash(gh pr merge:*)` grant in `.claude/settings.json` has never been usable;
   the REST call is an ordinary Bash command and needs no grant.
 - `uv run python ...` for anything in `scripts/`. Tests:
-  `uv run python -m unittest discover tests`. Lint workflows with `actionlint`.
+  `uv run python -m unittest discover tests`, which also runs the clock
+  Worker's node tests. Lint workflows with `actionlint`.
+- The schedule is the Cloudflare clock's, `cloudflare/clock/schedule.json`:
+  it dispatches each slot, and a workflow's own crons are only backstops. A
+  slot's behaviour travels as a dispatch input; never branch on
+  `github.event.schedule`. A workflow the clock starts needs a `slot` input
+  and the clock's `run-name` line. `cloudflare/clock/README.md` explains.
 - Mock model and network clients in tests; never spend money to test plumbing.
   `PapersRepo` refuses a remote papers repository under a test runner, because
   a forgotten stub once pushed a commit to it from a unit test.

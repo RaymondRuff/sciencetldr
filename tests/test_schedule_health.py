@@ -367,3 +367,74 @@ class LatenessTests(unittest.TestCase):
         }
         self.assertIn("Delivery is not punctuality", sh.as_text(data))
 
+
+
+# --------------------------------------------------------------------------- #
+# The Cloudflare clock
+#
+# Its runs carry their slot in their title, so unlike GitHub's crons there is
+# nothing to infer: a slot was started or it was not, and the delay is exact.
+# --------------------------------------------------------------------------- #
+
+class ClockReportTests(unittest.TestCase):
+    now = datetime(2026, 12, 21, 0, 0, tzinfo=timezone.utc)  # a Monday
+    schedule = {"generate-episode.yml": ["11 14 * * *", "17 5 * * *"], "listener-check.yml": ["4 * * * *"]}
+
+    def fetch_from(self, runs):
+        def fetch(repo, workflow, since):
+            return [(slot, started) for w, slot, started in runs if w == workflow and started >= since]
+        return fetch
+
+    def at(self, day, hour, minute, seconds=0):
+        return datetime(2026, 12, day, hour, minute, tzinfo=timezone.utc) + timedelta(seconds=seconds)
+
+    def report(self, runs):
+        return sh.clock_report("o/r", 14, fetch=self.fetch_from(runs), schedule=self.schedule, now=self.now)
+
+    def test_counts_from_the_first_start_and_names_the_missed(self):
+        runs = []
+        for day in range(17, 21):  # deployed on the 17th
+            runs.append(("generate-episode.yml", self.at(day, 14, 11), self.at(day, 14, 11, 4)))
+            if day != 19:  # the 05:17 sweep was never started on the 19th
+                runs.append(("generate-episode.yml", self.at(day, 5, 17), self.at(day, 5, 17, 9)))
+        data = self.report(runs)
+        row = next(r for r in data["workflows"] if r["workflow"] == "generate-episode.yml")
+        self.assertEqual(data["days"], 7, "GitHub lists at most 1,000 filtered runs")
+        self.assertEqual(row["since"], self.at(17, 5, 17))
+        self.assertEqual((row["expected"], row["started"], row["missing"]), (8, 7, 1))
+        self.assertEqual(row["max_delay"], 9.0)
+        table = sh.clock_markdown(data)
+        self.assertIn("| `generate-episode.yml` | 8 | 7 | **1** |", table)
+
+    def test_a_slot_started_twice_counts_once(self):
+        runs = [("listener-check.yml", self.at(20, 22, 4), self.at(20, 22, 4, 2)),
+                ("listener-check.yml", self.at(20, 22, 4), self.at(20, 22, 5, 1)),
+                ("listener-check.yml", self.at(20, 23, 4), self.at(20, 23, 4, 2))]
+        row = next(r for r in self.report(runs)["workflows"] if r["workflow"] == "listener-check.yml")
+        self.assertEqual((row["expected"], row["started"], row["missing"]), (2, 2, 0))
+
+    def test_before_the_clock_exists_it_says_so(self):
+        self.assertIn("not deployed yet", sh.clock_markdown(self.report([])))
+
+    def test_runs_are_read_from_their_titles(self):
+        page = {"workflow_runs": [
+            {"display_title": "mailing-list · clock 2026-12-14T14:24Z", "created_at": "2026-12-14T14:24:03Z"},
+            {"display_title": "mailing-list", "created_at": "2026-12-14T14:30:00Z"},
+            {"display_title": "Fix the clock 2026-12-14T14:24Z", "created_at": "2026-12-14T14:31:00Z"},
+        ]}
+
+        class Result:
+            returncode = 0
+            stdout = __import__("json").dumps(page)
+            stderr = ""
+
+        with mock.patch.object(sh.subprocess, "run", return_value=Result()) as run:
+            found = sh.gh_clock_runs("o/r", "mailing-list.yml", self.at(14, 0, 0))
+        self.assertEqual(found, [(self.at(14, 14, 24), self.at(14, 14, 24, 3))])
+        url = run.call_args.args[0][2]
+        self.assertIn("event=workflow_dispatch", url)
+        self.assertIn("created=%3E%3D2026-12-14T00:00:00Z", url)
+
+    def test_the_real_clock_schedule_reads(self):
+        schedule = sh.clock_schedule()
+        self.assertIn("11 14 * * *", schedule["generate-episode.yml"])

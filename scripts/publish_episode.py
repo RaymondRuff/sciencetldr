@@ -66,9 +66,6 @@ DATE_PREFIX_RE = re.compile(r"^\d{4}-\d{2}-\d{2}-")
 NCBI_KEY = os.environ.get("NCBI_API_KEY")
 CROSSREF_UA = "sciencetldr/1.0 (mailto:sciencetldrpod@gmail.com)"
 
-WHISPER_MODEL = os.environ.get("WHISPER_MODEL", "small")
-WHISPER_COMPUTE_TYPE = os.environ.get("WHISPER_COMPUTE_TYPE", "int8")
-
 # Recurring-series branding. Keyed by the `source` field set by the
 # select_*_paper.py scripts in the issue's METADATA block.
 SERIES = {
@@ -483,41 +480,12 @@ def mp3_duration_seconds(path: Path) -> int:
     return int(MP3(path).info.length)
 
 
-def transcribe_audio(audio_path: Path) -> str | None:
-    """Transcribe an audio file with faster-whisper. Returns None on failure.
-
-    Uses the `small` int8 CPU model by default (~240 MB, ~2-4x realtime).
-    Override via WHISPER_MODEL / WHISPER_COMPUTE_TYPE env vars if needed.
-    A transcription failure is non-fatal — we fall back to abstract-only notes.
-    """
-    try:
-        from faster_whisper import WhisperModel
-    except ImportError as exc:
-        print(f"  [transcribe] faster-whisper unavailable, skipping: {exc}")
-        return None
-    try:
-        print(f"  [transcribe] loading whisper {WHISPER_MODEL} ({WHISPER_COMPUTE_TYPE})")
-        model = WhisperModel(WHISPER_MODEL, device="cpu", compute_type=WHISPER_COMPUTE_TYPE)
-        segments, info = model.transcribe(str(audio_path), vad_filter=True)
-        parts = [seg.text.strip() for seg in segments]
-        transcript = " ".join(p for p in parts if p).strip()
-        print(f"  [transcribe] {len(transcript)} chars, language={info.language}")
-        return transcript or None
-    except Exception as exc:
-        print(f"  [transcribe] failed: {exc}")
-        return None
-
-
 def generate_show_notes(metadata: dict, transcript: str | None = None) -> str:
     template = (PROMPTS_DIR / "show_notes.md").read_text(encoding="utf-8")
     client = anthropic.Anthropic()
     parts = [f"Paper metadata (JSON):\n{json.dumps(metadata, indent=2, ensure_ascii=False)}"]
     if transcript:
-        parts.append(
-            "Episode transcript (Whisper ASR — may contain minor errors in "
-            "specialized terminology; reconcile against the paper metadata):\n"
-            f"{transcript}"
-        )
+        parts.append(f"Episode transcript (the script the hosts read):\n{transcript}")
     parts.append("Write the show notes following the template in the system prompt.")
     resp = client.messages.create(
         model=SHOW_NOTES_MODEL,
@@ -608,16 +576,18 @@ def publish_one(src: Path, metadata: dict, issue: dict | None, store=_FROM_CHANN
         print(f"  ✓ {url} serves all {length_bytes:,} bytes")
         final_mp3.unlink()
 
+    # Generated episodes ship the checked script as an exact transcript. Audio
+    # dropped in by hand has none, and goes out without one: speech recognition
+    # was for the NotebookLM episodes, and is not worth 240 MB of model on
+    # every publish run to transcribe what is now always a script we wrote.
     sidecar = src.with_suffix(".transcript.txt")
+    transcript = None
     if sidecar.exists():
-        # Generated episodes ship the verified script as an exact transcript,
-        # so there is nothing for ASR to add — and nothing for it to get wrong.
-        print("  • using script transcript from inbox (skipping Whisper)")
+        print("  • using the script as the transcript")
         transcript = sidecar.read_text(encoding="utf-8")
         sidecar.unlink()
     else:
-        print("  • transcribing episode")
-        transcript = transcribe_audio(src)
+        print("  • no transcript came with the audio; publishing without one")
     if transcript:
         (EPISODES_DIR / f"{base_name}.transcript.txt").write_text(
             transcript, encoding="utf-8"

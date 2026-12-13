@@ -63,9 +63,9 @@ PICKED = "digests-picked.txt"
 OVERDUE_HOURS = 48
 
 # When Monday's send windows have closed, counted from midnight of the
-# digest's own date: a Sunday digest is sent by crons at 11:50, 12:50 and
-# 13:50 UTC on the Monday, so anything still unsent at 14:00 Monday — thirty
-# eight hours — needs chasing rather than waiting.
+# digest's own date: a Sunday digest is sent by the clock's slots at 11:50,
+# 12:50 and 13:50 UTC on the Monday, so anything still unsent at 14:00 Monday
+# — thirty eight hours — needs chasing rather than waiting.
 DUE_HOURS = 38
 ALERT_LABEL = "pipeline-alert"
 

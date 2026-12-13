@@ -1,0 +1,75 @@
+name: deploy-clock
+
+# Tests and deploys the Cloudflare clock Worker (cloudflare/clock/) whenever it
+# changes on main, and hands it its GitHub token. See cloudflare/clock/README.md.
+#
+# Needs two secrets beyond R2_ACCOUNT_ID, which names the same Cloudflare
+# account the audio lives in:
+#   CLOUDFLARE_API_TOKEN  a Cloudflare token from the "Edit Cloudflare Workers"
+#                         template, for this account only
+#   CLOCK_GITHUB_TOKEN    a fine-grained GitHub token for this repository only,
+#                         with Actions: Read and write and nothing else
+# Until both exist a push only runs the tests, and says so.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'cloudflare/clock/**'
+      - '.github/workflows/deploy-clock.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-clock
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: cloudflare/clock
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: cloudflare/clock/package-lock.json
+
+      # The lockfile pins wrangler and everything under it: this job holds a
+      # token that can rewrite Workers on the account.
+      - run: npm ci --no-audit --no-fund
+
+      - run: npm test
+
+      - name: Deploy, then hand the clock its GitHub token
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          CLOCK_GITHUB_TOKEN: ${{ secrets.CLOCK_GITHUB_TOKEN }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          missing=""
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || missing="$missing CLOUDFLARE_API_TOKEN"
+          [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || missing="$missing R2_ACCOUNT_ID"
+          [ -n "$CLOCK_GITHUB_TOKEN" ] || missing="$missing CLOCK_GITHUB_TOKEN"
+          if [ -n "$missing" ]; then
+            if [ "$EVENT" = "workflow_dispatch" ]; then
+              echo "::error::Cannot deploy the clock: missing secret(s):$missing"
+              exit 1
+            fi
+            echo "::notice::Tests passed; not deploying the clock until these secrets exist:$missing"
+            exit 0
+          fi
+          npx wrangler deploy
+          # A secret put is itself a deploy of the current code, with the token
+          # attached; repeating it with the same token changes nothing.
+          printf '%s' "$CLOCK_GITHUB_TOKEN" | npx wrangler secret put GITHUB_TOKEN

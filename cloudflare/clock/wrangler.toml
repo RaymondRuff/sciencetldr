@@ -1,0 +1,17 @@
+# The clock Worker. Deployed by .github/workflows/deploy-clock.yml; see
+# cloudflare/clock/README.md.
+name = "sciencetldr-clock"
+main = "src/index.js"
+compatibility_date = "2026-09-01"
+
+# Nothing to serve: no workers.dev address, no preview URLs.
+workers_dev = false
+preview_urls = false
+
+# One trigger, every minute. The free plan allows five per account.
+[triggers]
+crons = ["* * * * *"]
+
+# Keeps each tick's "started ..." lines in the dashboard's Workers Logs.
+[observability]
+enabled = true

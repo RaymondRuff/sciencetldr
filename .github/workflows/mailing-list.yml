@@ -12,6 +12,11 @@ name: mailing-list
 # whatever the secret holds, keeps everyone already on the file, and leaves
 # anyone who has unsubscribed off it.
 
+# A run the Cloudflare clock starts is titled with its slot, which is how the
+# clock tells a slot it has started from one it has not. Any other run keeps
+# GitHub's usual title. See cloudflare/clock/README.md.
+run-name: ${{ inputs.slot && format('{0} · clock {1}', github.workflow, inputs.slot) || '' }}
+
 on:
   # Off the hour and off the half hour, on purpose — though not a cure. That
   # was the guess after the mailbox poll's `*/30` cron ran six times on
@@ -19,9 +24,24 @@ on:
   # runs here are delivered four to seven times a day whatever minute they
   # ask for. The odd minutes cost nothing and stay, but an answer takes hours
   # unless somebody dispatches this workflow by hand.
+  #
+  # Since 2026-12 the Cloudflare clock starts this every fifteen minutes, on
+  # the minute (cloudflare/clock/schedule.json). The hourly cron below is the
+  # backstop for when the clock is down: a slower doorbell, not a silent one,
+  # and the listener check says the clock has stopped.
   schedule:
-    - cron: '9,24,39,54 * * * *'
+    - cron: '47 * * * *'
   workflow_dispatch:
+    inputs:
+      sync:
+        description: 'Also fold the DIGEST_RECIPIENTS secret into the list'
+        required: false
+        type: boolean
+        default: true
+      slot:
+        description: 'Set by the Cloudflare clock; leave blank'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -81,11 +101,12 @@ jobs:
         run: python3 scripts/mailing_list.py pending
 
   # Run by hand only: folding the secret in is a migration step, not something
-  # to repeat every quarter hour. After the poll, not beside it, because the
-  # two write the same files from their own clones.
+  # to repeat every quarter hour. The clock's runs are workflow_dispatch too,
+  # so they untick it. After the poll, not beside it, because the two write
+  # the same files from their own clones.
   sync:
     needs: poll
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && inputs.sync
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
