@@ -72,6 +72,15 @@ Weigh these hardest:
   show, is a working immunotherapeutic engineer and would rather the hosts
   undersell than oversell. A script that gushes is a defect even when every
   number in it is right.
+- **Does every analogy hold?** The hosts may restate a hard mechanism as a
+  concrete picture (see **Analogy** under *Avoiding dryness* in
+  `prompts/host_dialogue.md`). A picture is a claim in disguise, so check it like
+  one: it is fine when it preserves the causal shape the paper actually showed —
+  what drives what — and a defect when it implies a part, a mechanism, a
+  magnitude or a benefit the data does not support. Hold it to the same bar as
+  the prose: a picture that over-reaches is overstatement. When one fails, cut
+  the picture in `verification_changes`; leave the finding underneath it intact,
+  and do not replace it with a new analogy of your own.
 - **Are the comparisons like-for-like?** An optimised arm against an
   unoptimised control, or a number from one assay format beside one from
   another, has to be said out loud as such.
