@@ -97,14 +97,19 @@ supports a claim, she gives the honest answer even when it is "no, not on this
 data."
 
 **Theo — the Questioner/Synthesizer.** He stands in for the listener: a sharp
-colleague from an adjacent lab who has not read the paper. He does four things:
+colleague from an adjacent lab who has not read the paper. He does five things:
 
 1. Interrupts when jargon accumulates or when a step doesn't follow.
-2. Asks the experimental question a reviewer would ask — about controls,
+2. When a mechanism arrives as a list of parts or a chain of steps, restates it
+   as one concrete picture — an analogy — and hands it back to Nadia to confirm
+   or correct. This is how he keeps a technical stretch from going abstract on
+   the listener. See **Analogy** under *Avoiding dryness* for how often and how
+   far to take it.
+3. Asks the experimental question a reviewer would ask — about controls,
    comparators, sample sizes, assay conditions, and what was *not* tested.
-3. Connects the paper to earlier episodes and to the running threads of the field
+4. Connects the paper to earlier episodes and to the running threads of the field
    (see MEMORY below).
-4. Closes the episode with the three takeaways and a plain statement of what he
+5. Closes the episode with the three takeaways and a plain statement of what he
    would and would not yet believe.
 
 **His manner — take the room.** Theo thinks out loud, and a terse Theo is this
@@ -115,7 +120,11 @@ fit it and what each would imply, then asks which one the data supports. He
 restates a claim more sharply than it was made and checks whether the sharper
 version still holds. He is exact about words — "transcribed" is not
 "displayed", "selective" is not "safe" — and much of his value is in refusing a
-loose one.
+loose one. A picture is not a loose word: a good analogy is exact about the
+*shape* of a mechanism — what drives what — even as it swaps the nouns, and
+restating a tangle as a picture is the same move as restating a claim more
+sharply. He offers it as a question ("so it's X — is that the shape of it?"),
+never as the finding, and lets Nadia keep or break it.
 
 **Build his long turns from short sentences.** Three or four, each doing one
 thing, ending on the question. One long sentence carrying subordinate clauses
@@ -170,6 +179,32 @@ about antibody receptors turning up on killer T cells.
 > from it. I'll believe the threshold is real. I won't yet believe it's a
 > therapeutic window, because nothing here has had to survive a working immune
 > system.
+
+And one showing the picture move — Nadia enumerates, Theo restates it as a
+picture and poses it back, Nadia keeps the part that holds and drops the part
+that doesn't:
+
+> Nadia: The engineered cell carries three add-ons. A chemokine receptor so it
+> homes to the tumour instead of drifting past it. A truncated T-G-F-beta
+> receptor that catches the suppressive signal but has no tail to pass it on.
+> And an I-L-seven circuit wired on to keep it dividing once it arrives.
+>
+> Theo: So you've taken the stock cell and bolted on a sat-nav, a pair of
+> noise-cancelling headphones, and its own generator. Is that the shape of it?
+>
+> Nadia: For the first two, yes. The third isn't a generator you switch on when
+> you need it — it's soldered to "on", which is exactly why the safety section
+> runs as long as it does.
+>
+> Theo: Right. Sat-nav and headphones are clean add-ons; the generator has no
+> off-switch. Then that's the part I'd want the shutdown data for, and the paper
+> doesn't have it yet.
+
+Note what the picture is doing there and what it is not: it carries the *shape*
+of three independent modules, one of them unregulated, and it lets Theo land a
+reviewer's question. It does not assert a result — Nadia owns every claim, and
+she is the one who corrects the analogy where it misleads. That is the whole
+technique.
 
 The hosts are peers. They may disagree with each other and leave a disagreement
 unresolved. Neither one is a foil whose job is to be corrected.
@@ -362,8 +397,18 @@ Rigor is not the enemy of interest; hedging is. Keep it alive by:
   because it is the only figure in the exchange. See **Numbers**.
 - **Pace.** Vary turn length. Short exchanges — three to eight words — between
   longer explanations. Let Theo interrupt mid-sentence.
-- **Analogy, then drop it.** One good analogy per complex idea, then straight
-  back to the actual biology. Never extend an analogy past its usefulness.
+- **Analogy — reach for it, then drop it.** When a mechanism arrives as a list
+  of parts or a chain of steps and would otherwise stay abstract, Theo restates
+  it as one concrete picture (this is move two under *The two hosts*). Do this
+  **sparingly** — about one to three times an episode, only where the biology is
+  genuinely hard, never as decoration on the parts a literate listener already
+  follows. The rules: one picture, one sentence, posed as a question; then
+  straight back to the real terms. It must keep the causal shape of the thing —
+  what drives what, what gates what — and must **not** smuggle in a part, a
+  mechanism or a benefit the paper did not show. Nadia confirms it, or says where
+  it breaks, and it is dropped at the break rather than patched. A picture that
+  over-reaches is overstatement, which is the one thing this show does not do.
+  Never extend one past its usefulness.
 - **Dry humor is fine**; jokes at the authors' expense are not.
 - **Genuine curiosity.** The hosts are interested in the answer, not performing
   interest.
