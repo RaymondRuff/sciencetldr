@@ -13,5 +13,7 @@
   "podcast_guid": "691fbb09-e6fa-57d1-a62f-9393edbcbba1",
   "podcast_locked": "yes",
   "podcast_license": "Raymond Ruff 2023",
-  "base_url": "https://raymondruff.github.io/sciencetldr/"
+  "base_url": "https://raymondruff.github.io/sciencetldr/",
+  "audio_base_url": "https://pub-ac61f5acb73c4c0da8d1d8dee7f7ddb4.r2.dev/",
+  "audio_bucket": "sciencetldr-audio"
 }

@@ -17,3 +17,6 @@ venv/
 !.claude/settings.json
 .uv-cache/
 *.tmp
+# Episode audio is served from R2, not Pages: Pages will not deploy a site
+# over 1 GB, and the mp3s alone outgrew it. See scripts/audio_store.py.
+episodes/*.mp3
