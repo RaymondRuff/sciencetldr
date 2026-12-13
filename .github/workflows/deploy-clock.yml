@@ -6,7 +6,8 @@ name: deploy-clock
 # Needs two secrets beyond R2_ACCOUNT_ID, which names the same Cloudflare
 # account the audio lives in:
 #   CLOUDFLARE_API_TOKEN  a Cloudflare token from the "Edit Cloudflare Workers"
-#                         template, for this account only
+#                         template, for this account only, with its R2, KV and
+#                         Pages rows removed: it must not reach the audio
 #   CLOCK_GITHUB_TOKEN    a fine-grained GitHub token for this repository only,
 #                         with Actions: Read and write and nothing else
 # Until both exist a push only runs the tests, and says so.
