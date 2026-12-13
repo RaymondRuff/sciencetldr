@@ -5,6 +5,9 @@ for an answer that a half-hourly poll should have given in fifteen. The code
 was fine; the schedule was not. This measures that, because the pipeline's
 latency promises are only as good as the scheduler underneath them.
 
+Since 2026-12 the Cloudflare clock starts most of these by dispatch, and
+GitHub's crons are backstops; the clock's own delivery is measured first.
+
 What it does: counts the `schedule`-event runs GitHub actually started, over a
 window, against the number the workflow's crons asked for, and reports the gaps
 between consecutive runs — which is the number that matters, since a mail waits
@@ -41,6 +44,17 @@ WORKFLOWS = ROOT / ".github" / "workflows"
 CRON_RE = re.compile(r"^\s*-\s*cron:\s*['\"](?P<cron>[^'\"]+)['\"]", re.MULTILINE)
 PAGE_SIZE = 100
 MAX_PAGES = 5
+
+# Since 2026-12 the Cloudflare clock starts each slot by dispatch, and titles
+# the run with it: "mailing-list · clock 2026-12-14T14:24Z". So for the clock,
+# unlike GitHub's crons, every run says exactly which slot it was for, and
+# lateness is measured rather than inferred.
+CLOCK_SCHEDULE = ROOT / "cloudflare" / "clock" / "schedule.json"
+CLOCK_TITLE = re.compile(r" · clock (\d{4}-\d{2}-\d{2}T\d{2}:\d{2})Z$")
+# GitHub returns at most 1,000 runs for a filtered listing, and the mailbox
+# poll alone starts 672 a week.
+CLOCK_MAX_DAYS = 7
+CLOCK_MAX_PAGES = 10
 
 # Lateness can only be measured where the clock settles which tick a run
 # belongs to. Two ticks four hours apart, with runs arriving eight hours
@@ -148,6 +162,105 @@ def gh_runs(repo: str, workflow: str, pages: int = MAX_PAGES) -> list[datetime]:
         if len(runs) < PAGE_SIZE:
             break
     return found
+
+
+def clock_schedule(path: Path = CLOCK_SCHEDULE) -> dict[str, list[str]]:
+    """The clock's crons, by workflow file."""
+    by_workflow: dict[str, list[str]] = defaultdict(list)
+    for job in json.loads(path.read_text(encoding="utf-8"))["jobs"]:
+        by_workflow[job["workflow"]].append(job["cron"])
+    return dict(by_workflow)
+
+
+def gh_clock_runs(repo: str, workflow: str, since: datetime,
+                  pages: int = CLOCK_MAX_PAGES) -> list[tuple[datetime, datetime]]:
+    """(slot, started) for each run the clock started for this workflow since then."""
+    found: list[tuple[datetime, datetime]] = []
+    stamp = since.strftime("%Y-%m-%dT%H:%M:%SZ")
+    for page in range(1, pages + 1):
+        url = (
+            f"repos/{repo}/actions/workflows/{workflow}/runs"
+            f"?event=workflow_dispatch&created=%3E%3D{stamp}&per_page={PAGE_SIZE}&page={page}"
+        )
+        result = subprocess.run(
+            ["gh", "api", url], capture_output=True, text=True, encoding="utf-8"
+        )
+        if result.returncode != 0:
+            error = (result.stderr or result.stdout).strip()
+            if "404" in error or "Not Found" in error:
+                return []
+            raise RuntimeError(f"gh api failed for {workflow}: {error[:200]}")
+        runs = json.loads(result.stdout).get("workflow_runs", [])
+        for run in runs:
+            match = CLOCK_TITLE.search(run.get("display_title") or "")
+            if match:
+                slot = datetime.strptime(match.group(1), "%Y-%m-%dT%H:%M").replace(tzinfo=timezone.utc)
+                started = datetime.strptime(run["created_at"], "%Y-%m-%dT%H:%M:%SZ").replace(
+                    tzinfo=timezone.utc
+                )
+                found.append((slot, started))
+        if len(runs) < PAGE_SIZE:
+            break
+    return found
+
+
+def clock_report(repo: str, days: int, fetch=gh_clock_runs, schedule=None,
+                 now: datetime | None = None) -> dict:
+    """Slots asked for, slots started and how late, per workflow the clock drives.
+
+    Counted from the clock's first start in the window, so the weeks before it
+    was deployed do not read as missed slots. The last two minutes are left
+    out: a slot that is due now may not have its run yet.
+    """
+    end = (now or datetime.now(tz=timezone.utc)) - timedelta(minutes=2)
+    days = min(days, CLOCK_MAX_DAYS)
+    start = end - timedelta(days=days)
+    rows = []
+    for workflow, crons in sorted((schedule or clock_schedule()).items()):
+        runs = [(slot, started) for slot, started in fetch(repo, workflow, start)
+                if start <= slot < end]
+        if not runs:
+            rows.append({"workflow": workflow, "crons": crons, "expected": 0, "started": 0,
+                         "missing": 0, "median_delay": 0.0, "max_delay": 0.0, "since": None})
+            continue
+        since = min(slot for slot, _ in runs)
+        wanted = sum(expected(cron, since, end) for cron in crons)
+        slots = {slot for slot, _ in runs}
+        delays = [(started - slot).total_seconds() for slot, started in runs]
+        rows.append({
+            "workflow": workflow,
+            "crons": crons,
+            "expected": wanted,
+            "started": len(slots),
+            "missing": max(wanted - len(slots), 0),
+            "median_delay": percentile(delays, 0.5),
+            "max_delay": max(delays),
+            "since": since,
+        })
+    return {"days": days, "from": start, "to": end, "workflows": rows}
+
+
+def clock_markdown(data: dict) -> str:
+    lines = [f"### Cloudflare clock — last {data['days']} days", ""]
+    if not any(row["started"] for row in data["workflows"]):
+        return "\n".join(lines + ["The clock started nothing in this window (not deployed yet?)."])
+    lines += [
+        "| workflow | slots | started | missed | median start delay | worst |",
+        "|---|---:|---:|---:|---:|---:|",
+    ]
+    for row in data["workflows"]:
+        lines.append(
+            f"| `{row['workflow']}` | {row['expected']} | {row['started']} | "
+            f"{('**%d**' % row['missing']) if row['missing'] else 0} | "
+            f"{row['median_delay']:.0f} s | {row['max_delay']:.0f} s |"
+        )
+    lines += [
+        "",
+        "Counted from each workflow's first clock start in the window. A slot is "
+        "missed if no run carries its title; the delay is from the slot's minute "
+        "to GitHub creating the run.",
+    ]
+    return "\n".join(lines)
 
 
 def gaps_hours(stamps: list[datetime]) -> list[float]:
@@ -424,15 +537,18 @@ def main() -> None:
     )
     args = parser.parse_args()
     data = report(args.repo, args.days)
+    clock = clock_markdown(clock_report(args.repo, args.days))
     text = as_markdown(data) if args.markdown else as_text(data)
     print(text)
+    print()
+    print(clock)
     if args.times:
         print()
         print(as_times(data))
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
         with open(summary, "a", encoding="utf-8") as fh:
-            fh.write(as_markdown(data) + "\n")
+            fh.write(clock + "\n\n" + as_markdown(data) + "\n")
 
 
 if __name__ == "__main__":

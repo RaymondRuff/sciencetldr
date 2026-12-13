@@ -1,5 +1,10 @@
 name: friday-podcast
 
+# A run the Cloudflare clock starts is titled with its slot, which is how the
+# clock tells a slot it has started from one it has not. Any other run keeps
+# GitHub's usual title. See cloudflare/clock/README.md.
+run-name: ${{ inputs.slot && format('{0} · clock {1}', github.workflow, inputs.slot) || '' }}
+
 on:
   schedule:
     # Six ticks across one window, not one tick on one day.
@@ -20,17 +25,36 @@ on:
     # together, so email-digest's three Monday crons an hour apart were all
     # seven to nine hours late on 2026-11-16. Close ticks are one coin tossed
     # repeatedly; spread ticks are several coins.
-    - cron: '38 8 * * 4'    # Thursday, as soon as the writer has chosen
-    - cron: '8 12 * * 4'
-    - cron: '23 16 * * 4'
-    - cron: '53 20 * * 4'
-    - cron: '18 1 * * 5'    # Friday, still hours before the writer
-    - cron: '43 5 * * 5'    # last chance to be a Friday episode
-  workflow_dispatch: {}
+    #
+    # Since 2026-12 the Cloudflare clock starts all six ticks on the minute
+    # (Thursday 08:38, 12:08, 16:23, 20:53; Friday 01:18, 05:43), with force
+    # unticked so the window gate decides exactly as it did for a scheduled
+    # run. The later ticks still matter: they retry a pick that failed, as the
+    # NCBI 429 did on 2026-12-10. GitHub keeps two backstops, which find the
+    # pick made and stop unless the clock is down.
+    - cron: '41 16 * * 4'
+    - cron: '33 1 * * 5'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Pick now, even outside the Thursday-to-Friday window'
+        required: false
+        type: boolean
+        default: true
+      slot:
+        description: 'Set by the Cloudflare clock; leave blank'
+        required: false
+        default: ''
 
 permissions:
   contents: read
   issues: write
+
+# A clock tick and a late GitHub backstop can arrive together. One at a time,
+# the second finds the pick the first made.
+concurrency:
+  group: friday-podcast
+  cancel-in-progress: false
 
 jobs:
   select:
@@ -58,8 +82,9 @@ jobs:
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           PDF_REQUEST_TO: ${{ secrets.PDF_REQUEST_TO }}
         # Started by hand means a pick is wanted now, window or not; the
-        # gate is there to stop the six scheduled ticks tripping over each
-        # other, not to argue with Ray.
+        # gate is there to stop the six ticks tripping over each other, not
+        # to argue with Ray. The clock's runs are dispatches too, so they
+        # untick force and meet the gate like a scheduled run.
         run: >-
           uv run python scripts/select_friday_paper.py
-          ${{ github.event_name == 'workflow_dispatch' && '--force' || '' }}
+          ${{ github.event_name == 'workflow_dispatch' && inputs.force && '--force' || '' }}

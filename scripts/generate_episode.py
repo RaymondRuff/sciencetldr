@@ -793,8 +793,8 @@ def process(
     mp3_path = INBOX / f"{stem}.mp3"
     tts_dialogue.to_mp3(wav_path, mp3_path, doi=doi, title=title, issue=number)
 
-    # The script doubles as an exact transcript, so publish_episode.py can skip
-    # Whisper and use text that has already been fact-checked.
+    # The script doubles as an exact transcript: text that has already been
+    # fact-checked, published beside the episode.
     transcript_path = INBOX / f"{stem}.transcript.txt"
     transcript_path.write_text(
         "\n\n".join(f"{t['speaker']}: {t['text']}" for t in turns), encoding="utf-8"

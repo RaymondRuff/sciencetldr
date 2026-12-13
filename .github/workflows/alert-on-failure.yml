@@ -16,6 +16,8 @@ on:
       - promote-digest
       - memory
       - regenerate-notes
+      - listener-check
+      - deploy-clock
     types: [completed]
 
 permissions:

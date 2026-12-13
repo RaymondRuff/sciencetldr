@@ -35,6 +35,11 @@ name: generate-episode
 #     chances make a Monday or Friday drop far likelier to hold. Sweeps cost
 #     nothing and are idempotent, so running one twice is free.
 
+# A run the Cloudflare clock starts is titled with its slot, which is how the
+# clock tells a slot it has started from one it has not. Any other run keeps
+# GitHub's usual title. See cloudflare/clock/README.md.
+run-name: ${{ inputs.slot && format('{0} · clock {1}', github.workflow, inputs.slot) || '' }}
+
 on:
   issues:
     types: [opened, labeled]
@@ -46,10 +51,14 @@ on:
       # waited for the 14:00 sweep, which GitHub's scheduler has been starting
       # up to six hours late.
       - 'generated/routine/*.script.json'
+  # Since 2026-12 the Cloudflare clock starts the three sweeps on the minute:
+  # 05:17 and 07:28, and 14:11 with publish ticked, which is the day's publish
+  # slot (cloudflare/clock/schedule.json). GitHub keeps one backstop sweep,
+  # between the PDF windows closing and the writer, for when the clock is
+  # down. It never publishes: a late GitHub tick landing after the clock's
+  # 14:11 run would have pushed a second waiting draft out the same day.
   schedule:
-    - cron: '11 14 * * *'     # full sweep, and the day's publish slot
-    - cron: '17 5 * * *'      # full sweep that closes expired PDF windows
-    - cron: '28 7 * * *'      # second chance at that, just before the writer
+    - cron: '47 5 * * *'
   # The mailbox doorbell: an Apps Script on the podcast account rings this
   # when mail that the pipeline cares about arrives. GitHub's schedules have
   # not started a run before 08:00 UTC since 2026-11-14, so without it an
@@ -68,6 +77,10 @@ on:
         required: false
         type: boolean
         default: false
+      slot:
+        description: 'Set by the Cloudflare clock; leave blank'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -174,8 +187,9 @@ jobs:
           # Running this by hand used to take the day's publish slot with it,
           # so collecting an emailed paper early also pushed a finished
           # episode out hours before its time. Now a manual run only
-          # publishes if you tick the box, and the doorbell never does.
-          PUBLISH_SLOT: ${{ github.event.schedule == '11 14 * * *' || github.event_name == 'push' || inputs.publish }}
+          # publishes if you tick the box, and the doorbell never does. The
+          # clock ticks it for its 14:11 slot, which is the publish slot.
+          PUBLISH_SLOT: ${{ github.event_name == 'push' || inputs.publish }}
           ISSUE: ${{ inputs.issue }}
         run: |
           PUBLISH=""

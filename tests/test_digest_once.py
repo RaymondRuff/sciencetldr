@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import contextlib
 import io
+import json
 import sys
 import tempfile
 import unittest
@@ -341,12 +342,11 @@ class WorkflowShapeTests(unittest.TestCase):
         self.assertIn("workflow_dispatch:", body)
 
     def test_it_has_several_monday_morning_chances(self):
-        crons = [
-            line.split("'")[1]
-            for line in self.text("email-digest.yml").splitlines()
-            if "- cron:" in line
-        ]
-        self.assertGreaterEqual(len(crons), 2, "one dropped cron should not skip a week")
+        # The clock's slots: cloudflare/clock/schedule.json.
+        clock = json.loads((WORKFLOWS.parent.parent / "cloudflare" / "clock" / "schedule.json")
+                           .read_text(encoding="utf-8"))
+        crons = [job["cron"] for job in clock["jobs"] if job["workflow"] == "email-digest.yml"]
+        self.assertGreaterEqual(len(crons), 2, "one failed send should not skip a week")
         for cron in crons:
             with self.subTest(cron=cron):
                 self.assertTrue(cron.endswith(" * * 1"), "Monday only")
@@ -355,6 +355,24 @@ class WorkflowShapeTests(unittest.TestCase):
                 # Pacific, which is 14:00 UTC in winter.
                 self.assertGreaterEqual(hour, 11)
                 self.assertLess(hour, 14)
+
+    def test_the_github_backstop_comes_after_the_clock(self):
+        # Only for when the clock is down; a send it makes is a late one.
+        backstops = [
+            line.split("'")[1]
+            for line in self.text("email-digest.yml").splitlines()
+            if "- cron:" in line
+        ]
+        self.assertTrue(backstops, "no backstop if the clock stops")
+        for cron in backstops:
+            with self.subTest(cron=cron):
+                self.assertTrue(cron.endswith(" * * 1"), "Monday only")
+                minute, hour = int(cron.split()[0]), int(cron.split()[1])
+                self.assertGreater(hour * 60 + minute, 13 * 60 + 50)
+
+    def test_two_sends_never_run_at_once(self):
+        # The sent record is read at the start and written at the end.
+        self.assertRegex(self.text("email-digest.yml"), r"(?m)^concurrency:\n  group: email-digest$")
 
     def test_the_poll_watches_for_a_digest_that_never_went_out(self):
         self.assertIn("mailing_list.py pending", self.text("mailing-list.yml"))

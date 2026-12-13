@@ -1657,12 +1657,75 @@ Two keepers:
   Rewriting the history of a public repository behind a live feed was not
   worth it.
 
+## Update, 2026-12-13: a clock that keeps time, and a watchman
+
+GitHub's scheduler was the weakest part of the pipeline, and it got worse:
+
+- In the week of 2026-12-07 it delivered one of the six Friday ticks.
+- The mailbox poll, asking for 96 runs a day, got one in the 38 hours to
+  2026-12-13 00:47 UTC.
+
+Every recovery that week was a dispatch, which starts in seconds.
+
+**The clock.** A Cloudflare Worker, `cloudflare/clock/`, now dispatches each
+slot on the minute. It uses one cron trigger, every minute, and the schedule
+is `cloudflare/clock/schedule.json`.
+
+- **No state of its own.** Each workflow's `run-name` titles a clock run with
+  its slot (`generate-episode · clock 2026-12-14T14:11Z`). The Worker asks
+  GitHub whether that title exists before starting the slot, and catches up
+  any slot still inside its window.
+- **Behaviour travels as inputs, never as `github.event.schedule`.** The 14:11
+  sweep publishes because the clock ticks `publish`. The Friday pick and the
+  list sync gained `force` and `sync` inputs, which a hand run still ticks by
+  default and the clock unticks.
+- **GitHub keeps backstops.** One or two crons per workflow, at minutes the
+  clock never uses and after its slots, so a healthy clock leaves them nothing
+  to do. The generate-episode backstop never publishes: a late GitHub tick
+  after the clock's 14:11 run would have pushed a second waiting draft out
+  the same day. `cloudflare/clock/README.md` has the table.
+- **Deployed by `deploy-clock.yml`** from two new secrets:
+  - `CLOUDFLARE_API_TOKEN`
+  - `CLOCK_GITHUB_TOKEN`: fine-grained, this repository only, Actions read
+    and write, nothing else.
+
+**The watchman.** `listener-check.yml` runs `scripts/listener_check.py`. The
+clock starts it every 15 minutes, with GitHub hourly as the backstop. It
+fails, raising the usual alert through `alert-on-failure.yml`, when:
+
+- the live feed lacks main's newest episode 45 minutes after publication.
+  This is 12-11's failure, which every watched workflow passed.
+- the newest audio does not answer a byte-range request with the right
+  length.
+- no episode has come out by 18:00 UTC on a Monday or Friday. It stays failing
+  until one does.
+- the clock has started nothing for 45 minutes.
+- the clock's token expires within 14 days.
+
+This supersedes the "alert when a Pages deploy fails" idea, because it checks
+what listeners get, whatever broke.
+
+**`schedule_health.py`** now reports the clock first: slots asked for,
+started, missed, and start delay. Delay is exact, because the title names the
+slot.
+
+**Whisper is gone.** It transcribed NotebookLM audio. Every episode since has
+shipped its checked script as the transcript, so `faster-whisper`, its model
+cache step and about 240 MB per publish run went with it. Hand-dropped audio
+now publishes without a transcript.
+
+**The audio bucket is locked.** An R2 bucket lock on `episodes/` in
+`sciencetldr-audio`, with 365-day retention, blocks deletion and overwriting
+even with a leaked key. It is set in the dashboard, not by CI.
+
 ## Repo conventions
 
 - Branch, PR, merge — nothing straight to `main` except docs.
 - Lint every workflow change with `actionlint` before opening a PR.
 - Test model-calling code with mocked clients; never spend to test plumbing.
 - `uv run python ...` for anything in `scripts/`.
+- Schedules live in `cloudflare/clock/schedule.json`. A workflow's own crons
+  are backstops, and no workflow may branch on `github.event.schedule`.
 - End commits with `Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>` and
   PR bodies with `🤖 Generated with [Claude Code](https://claude.com/claude-code)`.
 - `.claude/settings.json` is **committed** (`.gitignore` un-ignores just that

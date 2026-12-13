@@ -4,10 +4,15 @@ Nothing here runs a workflow. These are the cheap invariants that have already
 cost real time: a cron renamed without the expression that tests for it, two
 jobs writing the same files at once, and the mailbox polls' minutes.
 
+Since 2026-12 the slots themselves live in the Cloudflare clock's schedule
+(cloudflare/clock/schedule.json), and a workflow's own crons are backstops.
+`slots()` reads the first, `crons()` the second.
+
 Run: uv run python -m unittest discover tests
 """
 from __future__ import annotations
 
+import json
 import re
 import sys
 import unittest
@@ -20,11 +25,23 @@ import schedule_health  # noqa: E402
 import select_friday_paper as friday  # noqa: E402
 
 WORKFLOWS = Path(__file__).resolve().parent.parent / ".github" / "workflows"
+CLOCK = Path(__file__).resolve().parent.parent / "cloudflare" / "clock" / "schedule.json"
 CRON_RE = re.compile(r"^\s*-\s*cron:\s*[\'\"](?P<cron>[^\'\"]+)[\'\"]", re.MULTILINE)
 
 
 def crons(name: str) -> list[str]:
+    """GitHub's crons for a workflow: the backstops."""
     return CRON_RE.findall((WORKFLOWS / name).read_text(encoding="utf-8"))
+
+
+def clock_jobs(name: str) -> list[dict]:
+    return [job for job in json.loads(CLOCK.read_text(encoding="utf-8"))["jobs"]
+            if job["workflow"] == name]
+
+
+def slots(name: str) -> list[str]:
+    """The clock's crons for a workflow: the schedule itself."""
+    return [job["cron"] for job in clock_jobs(name)]
 
 
 def minutes(cron: str) -> list[int]:
@@ -133,7 +150,7 @@ class CrowdingTests(unittest.TestCase):
         self.assertFalse(sub_daily("23 9 * * 1"))
 
     def test_generate_episode_has_only_daily_schedules(self):
-        for cron in crons("generate-episode.yml"):
+        for cron in crons("generate-episode.yml") + slots("generate-episode.yml"):
             with self.subTest(cron=cron):
                 self.assertFalse(
                     sub_daily(cron),
@@ -141,27 +158,31 @@ class CrowdingTests(unittest.TestCase):
                     "the publish slot; give it its own workflow",
                 )
 
-    def test_the_publish_slot_is_one_of_those_schedules(self):
-        self.assertIn("11 14 * * *", crons("generate-episode.yml"))
+    def test_the_clock_publishes_at_1411_and_at_no_other_slot(self):
+        publishing = [job["cron"] for job in clock_jobs("generate-episode.yml")
+                      if job.get("inputs", {}).get("publish") == "true"]
+        self.assertEqual(publishing, ["11 14 * * *"])
 
 
 class ScheduleComparisonTests(unittest.TestCase):
-    """A comparison against a cron string must name a cron that exists."""
+    """A slot's behaviour travels as an input, never as `github.event.schedule`.
 
-    def test_every_comparison_names_a_real_cron(self):
-        # Rename a cron without its comparison and the behaviour it gates —
-        # the publish slot — silently stops happening on schedule.
-        checked = 0
+    The publish slot used to be `github.event.schedule == '11 14 * * *'`. The
+    clock's runs are dispatches, which carry no cron, so a comparison like that
+    would quietly stop being true the day the clock took over; and GitHub's
+    crons are only backstops now, so the behaviour must not hang on them.
+    """
+
+    def test_no_workflow_decides_anything_by_which_cron_fired(self):
         for path in sorted(WORKFLOWS.glob("*.yml")):
-            declared = crons(path.name)
-            for named in schedule_comparisons(path.name):
-                checked += 1
-                with self.subTest(workflow=path.name, cron=named):
-                    self.assertIn(named, declared)
-        self.assertGreater(checked, 0, "no schedule comparisons found at all")
+            with self.subTest(workflow=path.name):
+                self.assertEqual(schedule_comparisons(path.name), [])
 
-    def test_the_publish_slot_names_one(self):
-        self.assertIn("11 14 * * *", schedule_comparisons("generate-episode.yml"))
+    def test_the_publish_slot_is_the_publish_input(self):
+        text = (WORKFLOWS / "generate-episode.yml").read_text(encoding="utf-8")
+        line = next(l for l in text.splitlines() if l.strip().startswith("PUBLISH_SLOT:"))
+        self.assertIn("inputs.publish", line)
+        self.assertNotIn("schedule", line)
 
 
 class MailingListWorkflowTests(unittest.TestCase):
@@ -214,11 +235,13 @@ def tick_offset(cron: str) -> int:
 
 class FridayWindowTests(unittest.TestCase):
     def setUp(self):
-        self.ticks = sorted(tick_offset(c) for c in crons("friday-podcast.yml"))
+        self.ticks = sorted(tick_offset(c) for c in slots("friday-podcast.yml"))
 
     def test_every_tick_lands_inside_the_window(self):
         self.assertTrue(self.ticks, "the Friday pick has no schedule at all")
-        for cron in crons("friday-podcast.yml"):
+        # The backstops too: a GitHub tick outside the window picks for the
+        # wrong day whether or not the clock is up.
+        for cron in slots("friday-podcast.yml") + crons("friday-podcast.yml"):
             offset = tick_offset(cron)
             self.assertGreaterEqual(
                 offset, WINDOW_OPENS,

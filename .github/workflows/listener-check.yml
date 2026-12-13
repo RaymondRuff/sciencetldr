@@ -1,0 +1,55 @@
+name: listener-check
+
+# What a listener gets: the live feed has main's newest episode, its audio
+# answers, the week's episodes came out, and the Cloudflare clock is running.
+# See scripts/listener_check.py. A failure opens the usual pipeline-alert
+# Issue through alert-on-failure, and the next passing run closes it.
+#
+# The clock starts this every fifteen minutes. GitHub's hourly cron is the
+# backstop, and the only thing that notices when the clock itself has stopped.
+
+# A run the Cloudflare clock starts is titled with its slot, which is how the
+# clock tells a slot it has started from one it has not. Any other run keeps
+# GitHub's usual title. See cloudflare/clock/README.md.
+run-name: ${{ inputs.slot && format('{0} · clock {1}', github.workflow, inputs.slot) || '' }}
+
+on:
+  schedule:
+    - cron: '41 * * * *'
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: 'Set by the Cloudflare clock; leave blank'
+        required: false
+        default: ''
+      token_expires:
+        description: "Set by the Cloudflare clock: when its GitHub token expires"
+        required: false
+        default: ''
+
+permissions:
+  actions: read   # the clock's recent runs
+  contents: read
+
+concurrency:
+  group: listener-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v3
+        with:
+          enable-cache: true
+
+      - run: uv sync
+
+      - name: Check what a listener gets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TOKEN_EXPIRES: ${{ inputs.token_expires }}
+        run: uv run python scripts/listener_check.py
