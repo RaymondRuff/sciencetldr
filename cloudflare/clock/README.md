@@ -88,7 +88,7 @@ to `main` that touches this directory, or when run by hand. It needs:
 
 | Secret | What |
 |---|---|
-| `CLOUDFLARE_API_TOKEN` | A Cloudflare API token from the **Edit Cloudflare Workers** template, limited to this account. |
+| `CLOUDFLARE_API_TOKEN` | A Cloudflare API token from the **Edit Cloudflare Workers** template, limited to this account, with the template's **Workers R2 Storage**, **Workers KV Storage** and **Cloudflare Pages** rows removed. Deploying needs none of them, and without R2 the token cannot touch the audio or its lock. |
 | `R2_ACCOUNT_ID` | Already there for the audio; the same account. |
 | `CLOCK_GITHUB_TOKEN` | A fine-grained GitHub token, **only** `RaymondRuff/sciencetldr`, permission **Actions: Read and write**, nothing else. |
 

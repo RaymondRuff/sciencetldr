@@ -72,7 +72,7 @@ is merged, and open review pull requests.
 | `PDF_REQUEST_TO` | your personal email — where PDF requests are sent, and a sender whose PDF replies are accepted |
 | `PDF_SENDER_ALLOWLIST` | optional: extra comma-separated addresses allowed to reply with PDFs |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | the Cloudflare account and an R2 token for the `sciencetldr-audio` bucket, where episode audio is served from (see `scripts/audio_store.py`) |
-| `CLOUDFLARE_API_TOKEN` | a Cloudflare token from the **Edit Cloudflare Workers** template, which deploys the clock (see `cloudflare/clock/README.md`) |
+| `CLOUDFLARE_API_TOKEN` | a Cloudflare token from the **Edit Cloudflare Workers** template with its R2, KV and Pages rows removed, which deploys the clock (see `cloudflare/clock/README.md`) |
 | `CLOCK_GITHUB_TOKEN` | a fine-grained GitHub token for this repository only, with **Actions: Read and write** and nothing else, which the clock starts workflows with |
 
 Optional repository **variable** (Settings → Secrets and variables → Actions → Variables):
