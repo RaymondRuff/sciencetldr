@@ -1,0 +1,74 @@
+{
+  "guid": "a758a084-fe05-4897-b7ab-54c7ea06ce3c",
+  "title": "Episode 110: Decoding bispecific antibody developability: Design rules and predictive models from a 160-member library",
+  "itunes_title": "Decoding bispecific antibody developability: Design rules and predictive models from a 160-member library",
+  "description": "**Monday Immune Engager** — our weekly pick from the latest immune-engager digest.\n\n**[Decoding bispecific antibody developability: Design rules and predictive models from a 160-member library](https://doi.org/10.1073/pnas.2629543123)**\n\n*Proceedings of the National Academy of Sciences, 2026*\n\nDOI: [10.1073/pnas.2629543123](https://doi.org/10.1073/pnas.2629543123)\n\n**Question:** Which developability properties of a bispecific antibody can be predicted from its two parental arms, and which must be measured on the assembled molecule?\n\n**Answer:** On one fixed KiH/CrossMab IgG1 scaffold, surface hydrophobicity and charge inherit from the parents (Spearman ρ 0.89–0.95), self-association and polyreactivity inherit partially (ρ 0.60–0.88) and are buffer-dependent, while thermostability and titre are format-driven and must be measured on the assembled molecule.\n\n**Three takeaways**\n\n1. Hydrophobicity and charge (HIC, SMAC, HAC) can be triaged on the parental arms, with no need to assemble the bispecific first.\n2. Self-association mostly inherits, but 13 of 139 pairings were enhancers and 44 suppressors — and most lose that status in His/NaCl pH 6.\n3. Thermostability (median Tm2 −2.7 °C) and titre are format-driven; seven model families beat none of the simple parental baselines.\n\n---\n\n**Not getting the weekly digest?** Monday's episode is the top paper from our literature digest, emailed free every Monday morning. To subscribe, email [sciencetldrpod@gmail.com](mailto:sciencetldrpod@gmail.com?subject=Subscribe) with **Subscribe** as the subject — just that one word. Every digest carries a one-click unsubscribe link, and the address is never shared.",
+  "pub_date": "Mon, 14 Dec 2026 11:20:46 +0000",
+  "duration_seconds": 507,
+  "episode_number": 110,
+  "episode_type": "full",
+  "explicit": "false",
+  "enclosure_filename": "110-decoding-bispecific-antibody-developability-design-rules-and.mp3",
+  "enclosure_length_bytes": 6087206,
+  "source_metadata": {
+    "title": "Decoding bispecific antibody developability: Design rules and predictive models from a 160-member library",
+    "doi": "10.1073/pnas.2629543123",
+    "dice_score": 5,
+    "pdf_url": "https://www.pnas.org/doi/pdf/10.1073/pnas.2629543123",
+    "source": "monday-digest",
+    "digest_excerpt": "## Top Papers\n\n### 1. Decoding bispecific antibody developability: Design rules and predictive models from a 160-member library\n\nRitter S, Rand L, Karthick S, Bloomingdale T, Smith A, Ao X, et al.\n\n*Proceedings of the National Academy of Sciences*\n\n[10.1073/pnas.2629543123](https://doi.org/10.1073/pnas.2629543123)\n\n160 bispecifics and their 65 parental arms on one uniform knobs-into-holes CrossMab IgG1 scaffold, across 10 developability assays.\n\nThe question every multispecific programme asks informally — does a bad bispecific come from bad arms or from the format? — is finally answered at a scale where the answer means something, by holding the scaffold constant and varying only the pairing. Developability splits into three inheritance classes: hydrophobicity and surface charge track the parents almost perfectly (ρ ≈ 0.85–0.95), self-association and polyreactivity inherit partially (ρ ≈ 0.60–0.88) with emergent outliers explained in part by summed parental Fv charge and a ceiling on the HIC × heparin-affinity plane, and thermostability barely inherits at all (ρ < 0.4). The practical output is a triage rule set rather than a model: screen hydrophobicity and charge on the arms, never pair two high-HIC × high-HAC arms or two arms with high same-sign net Fv charge, and stop pretending parental Tm tells you anything. The caveat is that one scaffold was tested, so how much of the inheritance structure survives a tandem-scFv or VHH-fusion engager geometry is exactly the question this design does not answer.\n\nDICE score: 5 — Converts bispecific developability from folklore into measured inheritance classes with falsifiable pairing rules, on a library large enough to carry the claim.\n\nGinkgo Datapoints, Ginkgo Bioworks, on the PROPHET-Ab platform.",
+    "pdf_deadline": "2026-12-14T05:00:00Z",
+    "runner_up": {
+      "title": "4. Multispecific nanobody degraders co-deplete membrane receptors and enable targeted delivery of diverse payloads",
+      "doi": "10.1038/s41467-026-80055-0",
+      "dice": 4,
+      "raw": "### 4. Multispecific nanobody degraders co-deplete membrane receptors and enable targeted delivery of diverse payloads\n\nKabir M, Kim YJJ, Deng Z, Sargunas PR, Xiang Y, Song N, et al.\n\n*Nature Communications*\n\n[10.1038/s41467-026-80055-0](https://doi.org/10.1038/s41467-026-80055-0)\n\nEGFR × cMET × TfR1 trispecific nanobody–Fc chassis (MINDS; lead construct Tritazumab), with a non-transferrin-competing anti-TfR1 arm.\n\nThe chassis is a modular nanobody–Fc with interchangeable arms, and the clever part is what the third arm is for: a TfR1 nanobody chosen specifically not to compete with transferrin, used as a lysosomal routing signal that drags the other two engaged receptors down with it. That makes receptor co-depletion, rather than payload delivery alone, the mechanism, and it addresses the failure mode single-receptor formats keep hitting — heterogeneous expression, compensatory signalling, poor internalisation. Picomolar degradation potency with sustained multi-receptor surface loss across NSCLC and breast models, broader antiproliferative activity than clinical ADC comparators as a VC-MMAE conjugate, and the payload range extends well past cytotoxics: a BRD4 molecular-glue conjugate improved cellular selectivity index roughly 730-fold and an EZH2 PROTAC conjugate improved intracellular degradation potency about 1,000-fold. For engager designers the transferable lesson is arm-as-trafficking-instruction, not arm-as-binder.\n\nDICE score: 4 — Establishes a multispecific VHH–Fc platform where one arm encodes trafficking fate rather than target engagement, with payload classes that no conventional ADC format reaches.\n\nCenter of Protein Engineering and Therapeutics and the Center for Therapeutics Discovery, Icahn School of Medicine at Mount Sinai.",
+      "pdf_url": "https://www.nature.com/articles/s41467-026-80055-0.pdf"
+    },
+    "stand_ins": [
+      {
+        "title": "2. CBX-250 is a Tumor-Selective T Cell Engager Targeting Cathepsin G Peptide-HLA with Potent Antileukemic Activity",
+        "doi": "10.1158/1078-0432.CCR-26-2885",
+        "dice": 4,
+        "raw": "### 2. CBX-250 is a Tumor-Selective T Cell Engager Targeting Cathepsin G Peptide-HLA with Potent Antileukemic Activity\n\nLee BH, Paulus GLC, Al-Atrash G, Helble J, Sankaran P, Rahman T, et al.\n\n*Clinical Cancer Research*\n\n[10.1158/1078-0432.CCR-26-2885](https://doi.org/10.1158/1078-0432.CCR-26-2885)\n\nCG1/HLA-A*02:01 × CD3 TCR-mimetic bispecific engager, with cryo-EM of the TCRm–pHLA interface.\n\nThe engineering interest is the binding geometry: cryo-EM shows the TCR-mimetic arm sitting on the cathepsin G peptide–HLA complex in an orientation that closely reproduces how a real T cell receptor docks, which is the property TCRm antibodies most often fail to deliver and the one that plausibly underwrites specificity rather than raw affinity. Potency is picomolar against AML lines with activity against primary blasts and leukaemic stem cells, and the negative controls are the part worth reading — no T cell activation or IFNγ against normal HLA-A2-positive neutrophils, CD34+ cells, a 22-cell-type tissue panel, or in colony-forming assays, which matters because cathepsin G is a normal myeloid granule protein and the whole target rests on mis-localisation rather than absence from healthy tissue. What remains unresolved is the usual pHLA ceiling: antigen density per blast, HLA-A2 restriction limiting the addressable population, and whether loss of surface presentation becomes the escape route.\n\nDICE score: 4 — A structurally validated native-like TCRm docking mode on an intracellular-protein-derived target, with a specificity package built around the exact tissue that expresses the antigen normally.\n\nClinical-stage intent; Crossbow Therapeutics with MD Anderson."
+      },
+      {
+        "title": "3. Bispecific T-cell engager targeting human mesothelin induces complete regressions of solid tumors in immunocompetent mice",
+        "doi": "10.1136/jitc-2026-016372",
+        "dice": 4,
+        "raw": "### 3. Bispecific T-cell engager targeting human mesothelin induces complete regressions of solid tumors in immunocompetent mice\n\nGuzman-Cruz EA, Onda M, Liu X, O'Shea T, Zhou Q, Liu W, et al.\n\n*Journal for ImmunoTherapy of Cancer*\n\n[10.1136/jitc-2026-016372](https://doi.org/10.1136/jitc-2026-016372)\n\nMesothelin × CD3 bispecific built on the 15B6 arm, which binds the membrane-proximal, non-shed region of mesothelin.\n\nEpitope choice is doing the work here. Mesothelin sheds, and a shed ectodomain is a soluble sink that absorbs engager before it ever reaches a tumour cell, so moving the targeting arm to the membrane-proximal region that is not released turns a decoy problem into a shorter, more rigid synapse — two changes at once, and the paper reports complete regressions of colon and breast tumours where an SS1-based comparator against the shed-prone epitope did not. Running this in immunocompetent rather than xenograft mice is the second thing that distinguishes it, since an engager's therapeutic window is set by host T cells and host antigen expression, not by human cells in a nude mouse. The open questions are species cross-reactivity of the non-shed epitope and whether the tighter geometry costs anything in tolerance to low antigen density.\n\nDICE score: 4 — Makes non-shed epitope selection, not affinity, the design lever for a notoriously shed solid-tumour antigen, and backs it with complete regressions in an immunocompetent host.\n\nLaboratory of Molecular Biology, National Cancer Institute (Pastan and Ho groups)."
+      },
+      {
+        "title": "4. Multispecific nanobody degraders co-deplete membrane receptors and enable targeted delivery of diverse payloads",
+        "doi": "10.1038/s41467-026-80055-0",
+        "dice": 4,
+        "raw": "### 4. Multispecific nanobody degraders co-deplete membrane receptors and enable targeted delivery of diverse payloads\n\nKabir M, Kim YJJ, Deng Z, Sargunas PR, Xiang Y, Song N, et al.\n\n*Nature Communications*\n\n[10.1038/s41467-026-80055-0](https://doi.org/10.1038/s41467-026-80055-0)\n\nEGFR × cMET × TfR1 trispecific nanobody–Fc chassis (MINDS; lead construct Tritazumab), with a non-transferrin-competing anti-TfR1 arm.\n\nThe chassis is a modular nanobody–Fc with interchangeable arms, and the clever part is what the third arm is for: a TfR1 nanobody chosen specifically not to compete with transferrin, used as a lysosomal routing signal that drags the other two engaged receptors down with it. That makes receptor co-depletion, rather than payload delivery alone, the mechanism, and it addresses the failure mode single-receptor formats keep hitting — heterogeneous expression, compensatory signalling, poor internalisation. Picomolar degradation potency with sustained multi-receptor surface loss across NSCLC and breast models, broader antiproliferative activity than clinical ADC comparators as a VC-MMAE conjugate, and the payload range extends well past cytotoxics: a BRD4 molecular-glue conjugate improved cellular selectivity index roughly 730-fold and an EZH2 PROTAC conjugate improved intracellular degradation potency about 1,000-fold. For engager designers the transferable lesson is arm-as-trafficking-instruction, not arm-as-binder.\n\nDICE score: 4 — Establishes a multispecific VHH–Fc platform where one arm encodes trafficking fate rather than target engagement, with payload classes that no conventional ADC format reaches.\n\nCenter of Protein Engineering and Therapeutics and the Center for Therapeutics Discovery, Icahn School of Medicine at Mount Sinai.",
+        "pdf_url": "https://www.nature.com/articles/s41467-026-80055-0.pdf"
+      }
+    ],
+    "authors": [
+      "Seth Ritter",
+      "Laura Rand",
+      "Sai Karthick",
+      "Tim Bloomingdale",
+      "Alexander Smith",
+      "Xiang Ao",
+      "Yolaine Pierre",
+      "Blake Harris",
+      "Joshua Moller",
+      "Aanal Bhatt",
+      "Rebecca Bhatt",
+      "Jacob Schwartz",
+      "Lucia Grippo",
+      "Michael Chungyoun",
+      "Rich Cohen",
+      "David W. Borhani",
+      "Peter M. Tessier",
+      "Ammar Arsiwala"
+    ],
+    "journal": "Proceedings of the National Academy of Sciences",
+    "abstract": "Bispecific antibodies deliver functional outcomes that monospecific antibodies cannot, yet emergent self-association, polyreactivity, and aggregation often degrade their developability relative to their parental arms. Whether bispecific developability inherits from the parents or is driven by the format has not been tested at scale. We characterized 160 bispecific antibodies and their 65 parental arms on a uniform knobs-into-holes CrossMab IgG1 scaffold across 10 assays on the PROPHET-Ab high-throughput platform. Bispecific developability separates into three classes of inheritance. Hydrophobicity and surface charge inherit cleanly from the parents (Spearman ρ ≈ 0.85 to 0.95), so parental-level screening predicts bispecific fate. Self-association and polyreactivity inherit partially (ρ ≈ 0.60 to 0.88), with mechanistically interpretable emergent outliers driven in part by the summed parental Fv charge and a parental biophysical ceiling on the hydrophobic interaction chromatography (HIC) x surface-charge heparin affinity chromatography (HAC) plane. Thermostability is poorly predicted from parental antibodies (ρ &lt; 0.4), so it requires bispecific-level testing. The class framework yields actionable selection rules: triage hydrophobicity and charge at the parental level, avoid pairing two high-HIC × high-HAC arms, avoid pairing two arms that both carry high same-sign net Fv charge but revalidate in the intended formulation buffer, and measure thermostability on the bispecific itself. This work charts a tractable path from monospecific sequence to bispecific developability prediction.",
+    "source_url": "https://doi.org/10.1073/pnas.2629543123"
+  },
+  "source_issue": 181
+}

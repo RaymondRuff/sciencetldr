@@ -7,7 +7,7 @@
     <description><![CDATA[<p>Ten-minute paper summaries for scientists and experts.</p><p>Two episodes a week: Mondays feature the top-scoring paper from a curated weekly digest of T cell engager, bispecific antibody, and protein engineering literature. Fridays cover the top trending paper on PubMed — any field, whatever's catching the research community's attention that week.</p><p>Hosted by Raymond Ruff, a protein scientist working in translational immunotherapeutics. Audio is generated with NotebookLM; the host prompt aims for measured scientific skepticism rather than hype.</p><p>Feedback and paper suggestions: <a href="mailto:sciencetldrpod@gmail.com">sciencetldrpod@gmail.com</a></p>]]></description>
     <language>en</language>
     <copyright>Raymond Ruff 2023</copyright>
-    <lastBuildDate>Fri, 11 Dec 2026 11:20:02 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 14 Dec 2026 11:20:46 +0000</lastBuildDate>
     <generator>sciencetldr/feed_builder.py</generator>
     <itunes:author>Raymond Ruff</itunes:author>
     <itunes:type>episodic</itunes:type>
@@ -3019,6 +3019,47 @@
       <podcast:episode>109</podcast:episode>
       <itunes:explicit>false</itunes:explicit>
       <pubDate>Fri, 11 Dec 2026 11:20:02 +0000</pubDate>
+    </item>
+    <item>
+      <title><![CDATA[Episode 110: Decoding bispecific antibody developability: Design rules and predictive models from a 160-member library]]></title>
+      <itunes:title><![CDATA[Decoding bispecific antibody developability: Design rules and predictive models from a 160-member library]]></itunes:title>
+      <description><![CDATA[<p><strong>Monday Immune Engager</strong> — our weekly pick from the latest immune-engager digest.</p>
+<p><strong><a href="https://doi.org/10.1073/pnas.2629543123">Decoding bispecific antibody developability: Design rules and predictive models from a 160-member library</a></strong></p>
+<p><em>Proceedings of the National Academy of Sciences, 2026</em></p>
+<p>DOI: <a href="https://doi.org/10.1073/pnas.2629543123">10.1073/pnas.2629543123</a></p>
+<p><strong>Question:</strong> Which developability properties of a bispecific antibody can be predicted from its two parental arms, and which must be measured on the assembled molecule?</p>
+<p><strong>Answer:</strong> On one fixed KiH/CrossMab IgG1 scaffold, surface hydrophobicity and charge inherit from the parents (Spearman ρ 0.89–0.95), self-association and polyreactivity inherit partially (ρ 0.60–0.88) and are buffer-dependent, while thermostability and titre are format-driven and must be measured on the assembled molecule.</p>
+<p><strong>Three takeaways</strong></p>
+<ol>
+<li>Hydrophobicity and charge (HIC, SMAC, HAC) can be triaged on the parental arms, with no need to assemble the bispecific first.</li>
+<li>Self-association mostly inherits, but 13 of 139 pairings were enhancers and 44 suppressors — and most lose that status in His/NaCl pH 6.</li>
+<li>Thermostability (median Tm2 −2.7 °C) and titre are format-driven; seven model families beat none of the simple parental baselines.</li>
+</ol>
+<hr />
+<p><strong>Not getting the weekly digest?</strong> Monday's episode is the top paper from our literature digest, emailed free every Monday morning. To subscribe, email <a href="mailto:sciencetldrpod@gmail.com?subject=Subscribe">sciencetldrpod@gmail.com</a> with <strong>Subscribe</strong> as the subject — just that one word. Every digest carries a one-click unsubscribe link, and the address is never shared.</p>]]></description>
+      <content:encoded><![CDATA[<p><strong>Monday Immune Engager</strong> — our weekly pick from the latest immune-engager digest.</p>
+<p><strong><a href="https://doi.org/10.1073/pnas.2629543123">Decoding bispecific antibody developability: Design rules and predictive models from a 160-member library</a></strong></p>
+<p><em>Proceedings of the National Academy of Sciences, 2026</em></p>
+<p>DOI: <a href="https://doi.org/10.1073/pnas.2629543123">10.1073/pnas.2629543123</a></p>
+<p><strong>Question:</strong> Which developability properties of a bispecific antibody can be predicted from its two parental arms, and which must be measured on the assembled molecule?</p>
+<p><strong>Answer:</strong> On one fixed KiH/CrossMab IgG1 scaffold, surface hydrophobicity and charge inherit from the parents (Spearman ρ 0.89–0.95), self-association and polyreactivity inherit partially (ρ 0.60–0.88) and are buffer-dependent, while thermostability and titre are format-driven and must be measured on the assembled molecule.</p>
+<p><strong>Three takeaways</strong></p>
+<ol>
+<li>Hydrophobicity and charge (HIC, SMAC, HAC) can be triaged on the parental arms, with no need to assemble the bispecific first.</li>
+<li>Self-association mostly inherits, but 13 of 139 pairings were enhancers and 44 suppressors — and most lose that status in His/NaCl pH 6.</li>
+<li>Thermostability (median Tm2 −2.7 °C) and titre are format-driven; seven model families beat none of the simple parental baselines.</li>
+</ol>
+<hr />
+<p><strong>Not getting the weekly digest?</strong> Monday's episode is the top paper from our literature digest, emailed free every Monday morning. To subscribe, email <a href="mailto:sciencetldrpod@gmail.com?subject=Subscribe">sciencetldrpod@gmail.com</a> with <strong>Subscribe</strong> as the subject — just that one word. Every digest carries a one-click unsubscribe link, and the address is never shared.</p>]]></content:encoded>
+      <link>https://raymondruff.github.io/sciencetldr/#episode-110</link>
+      <enclosure url="https://pub-ac61f5acb73c4c0da8d1d8dee7f7ddb4.r2.dev/episodes/110-decoding-bispecific-antibody-developability-design-rules-and.mp3" length="6087206" type="audio/mpeg"/>
+      <guid isPermaLink="false">a758a084-fe05-4897-b7ab-54c7ea06ce3c</guid>
+      <itunes:duration>507</itunes:duration>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>110</itunes:episode>
+      <podcast:episode>110</podcast:episode>
+      <itunes:explicit>false</itunes:explicit>
+      <pubDate>Mon, 14 Dec 2026 11:20:46 +0000</pubDate>
     </item>
   </channel>
 </rss>
