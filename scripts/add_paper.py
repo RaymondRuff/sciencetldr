@@ -43,6 +43,7 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 import crossref_lookup
+from titles import clean_title
 import github_issue
 import paper_text
 import pdf_mailbox
@@ -73,7 +74,9 @@ def describe(doi: str, title: str) -> dict:
         meta = crossref_lookup.crossref_metadata(doi) or {}
     except Exception as exc:  # noqa: BLE001 - Crossref being down is not fatal
         print(f"[add] Crossref lookup failed ({exc})")
-    resolved = title or meta.get("title") or ""
+    # A title in from Crossref, the sender or the PDF can carry typesetting;
+    # it goes on to the Issue, the reply email and the feed. See titles.py.
+    resolved = clean_title(title or meta.get("title") or "")
     if not resolved:
         raise Refused(
             f"I could not find a title for {doi} — Crossref has no record of it. "
@@ -335,7 +338,7 @@ def add(
                 "I could not work out the paper's title — there is no DOI to look "
                 "up and no readable PDF to take it from. Send the title with the link."
             )
-        paper["title"] = guess
+        paper["title"] = clean_title(guess)
         print(f"[add] title taken from the PDF (check it): {guess!r}")
     print(f"[add] {paper['title'][:80]}")
 

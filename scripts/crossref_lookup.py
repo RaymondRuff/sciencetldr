@@ -12,6 +12,8 @@ from typing import Optional
 
 import requests
 
+from titles import clean_title
+
 CROSSREF_URL = "https://api.crossref.org/works/"
 NCBI_IDCONV_URL = "https://www.ncbi.nlm.nih.gov/pmc/utils/idconv/v1.0/"
 CONTACT_EMAIL = (
@@ -40,7 +42,8 @@ def crossref_metadata(doi: str) -> Optional[dict]:
 
     msg = (resp.json() or {}).get("message") or {}
     titles = msg.get("title") or []
-    title = titles[0].strip() if titles else ""
+    # Publishers' typesetting comes through Crossref as-is; see titles.py.
+    title = clean_title(titles[0]) if titles else ""
 
     container = msg.get("container-title") or []
     journal = container[0] if container else ""

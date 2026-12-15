@@ -38,6 +38,7 @@ from slugify import slugify
 
 import audio_store
 import feed_builder
+from titles import clean_title
 import github_issue
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -552,7 +553,7 @@ def publish_one(src: Path, metadata: dict, issue: dict | None, store=_FROM_CHANN
     if store is _FROM_CHANNEL:
         store = audio_store.from_channel()
     episode_number = next_episode_number()
-    paper_title = metadata.get("title", "Untitled")
+    paper_title = clean_title(metadata.get("title")) or "Untitled"
     series = SERIES.get(metadata.get("source") or "")
     display_title = f"{series['title_prefix']}{paper_title}" if series else paper_title
     slug = slugify(paper_title, max_length=60, word_boundary=True, save_order=True)
