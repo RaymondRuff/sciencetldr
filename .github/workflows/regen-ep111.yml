@@ -1,0 +1,66 @@
+name: regen-ep111
+
+# One-off, on a throwaway branch: re-synthesise episode 111, whose first take
+# gave Theo the wrong voice. Never merged to main. See regen/regen_ep111.py.
+
+on:
+  push:
+    branches: ['claude/regen-ep111-*']
+    paths:
+      - '.github/workflows/regen-ep111.yml'
+      - 'regen/regen_ep111.py'
+
+permissions:
+  contents: write
+
+# Shares publish.yml's group, so it never runs alongside a publish.
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  regen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v3
+        with:
+          enable-cache: true
+
+      - name: Sync dependencies
+        run: uv sync
+
+      - name: Install ffmpeg
+        timeout-minutes: 30
+        run: |
+          if command -v ffmpeg >/dev/null; then ffmpeg -version | head -1; exit 0; fi
+          for attempt in 1 2 3; do
+            if sudo apt-get update -o Acquire::Retries=1 &&
+               sudo apt-get install -y -o Acquire::Retries=3 ffmpeg; then
+              exit 0
+            fi
+            echo "apt attempt $attempt failed; retrying"
+            sleep 15
+          done
+          exit 1
+
+      - name: Re-synthesise, check Theo's voice, upload
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: uv run --with numpy python regen/regen_ep111.py
+
+      - name: Keep the result on this branch for checking
+        if: always()
+        run: |
+          git add -f regen/result.json regen/*.mp3 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com \
+            commit -q -m "regen-ep111: result"
+          git push origin HEAD:${{ github.ref_name }}
