@@ -24,8 +24,11 @@ permissions:
   actions: read   # to read the failed run's log
   issues: write
 
+# Keyed on the workflow, never on github.event.workflow_run.name: that is the
+# run's own title, and a clock-started run's title is unique to its slot
+# ("mailing-list · clock 2026-12-15T11:24Z"), so it would group nothing.
 concurrency:
-  group: alert-${{ github.event.workflow_run.name }}
+  group: alert-${{ github.event.workflow.name }}
   cancel-in-progress: false
 
 jobs:
@@ -46,7 +49,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          WORKFLOW: ${{ github.event.workflow_run.name }}
+          WORKFLOW: ${{ github.event.workflow.name }}
           CONCLUSION: ${{ github.event.workflow_run.conclusion }}
           RUN_URL: ${{ github.event.workflow_run.html_url }}
           RUN_ID: ${{ github.event.workflow_run.id }}

@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -43,7 +44,7 @@ class RunTests(unittest.TestCase):
         {"name": "Complete job", "conclusion": "success"},
     )
 
-    def run_alert(self, conclusion, open_alerts, steps=FULL_SWEEP):
+    def run_alert(self, conclusion, open_alerts, steps=FULL_SWEEP, workflow="publish"):
         calls = []
 
         def fake_gh(*args):
@@ -57,7 +58,7 @@ class RunTests(unittest.TestCase):
             return "https://github.com/x/y/issues/9\n"
 
         env = {
-            "WORKFLOW": "publish", "CONCLUSION": conclusion, "RUN_URL": "https://run",
+            "WORKFLOW": workflow, "CONCLUSION": conclusion, "RUN_URL": "https://run",
             "RUN_ID": "42", "EVENT": "push", "OWNER": "RaymondRuff",
         }
         with mock.patch.dict(os.environ, env), \
@@ -131,6 +132,105 @@ class RunTests(unittest.TestCase):
         existing = {"number": 9, "title": "Pipeline failing: publish", "body": ""}
         calls = self.run_alert("success", [existing])
         self.assertIn(("issue", "close", "9"), calls)
+
+    # A clock-started run is titled for its slot. Keyed on that title, every
+    # failed slot opened a new Issue and no success could close one.
+    def test_a_second_failed_clock_slot_updates_the_same_alert(self):
+        existing = {"number": 9, "title": "Pipeline failing: publish",
+                    "body": "**Failed runs:** 1\n**First failure:** earlier"}
+        calls = self.run_alert("failure", [existing],
+                               workflow="publish · clock 2026-12-15T11:24Z")
+        self.assertEqual([c[:2] for c in calls if c[0] == "issue"],
+                         [("issue", "list"), ("issue", "edit")])
+
+    def test_a_clock_slot_that_succeeds_closes_the_alert(self):
+        existing = {"number": 9, "title": "Pipeline failing: publish", "body": ""}
+        calls = self.run_alert("success", [existing],
+                               workflow="publish · clock 2026-12-15T11:39Z")
+        self.assertIn(("issue", "close", "9"), calls)
+
+    def test_a_new_alert_is_titled_for_the_workflow_not_the_slot(self):
+        calls = self.run_alert("failure", [], workflow="publish · clock 2026-12-15T11:24Z")
+        create = next(c for c in calls if c[:2] == ("issue", "create"))
+        self.assertEqual(create[create.index("--title") + 1], "Pipeline failing: publish")
+
+
+class WorkflowNameTests(unittest.TestCase):
+    def test_the_clock_suffix_comes_off(self):
+        self.assertEqual(pa.workflow_name("mailing-list · clock 2026-12-15T11:24Z"), "mailing-list")
+        self.assertEqual(pa.workflow_name("listener-check · clock 2026-12-15T11:19Z"),
+                         "listener-check")
+
+    def test_plain_names_are_untouched(self):
+        for name in ("publish", "deploy-clock", "listener-check", "friday-podcast"):
+            with self.subTest(name=name):
+                self.assertEqual(pa.workflow_name(name), name)
+
+    def test_the_watchmans_own_intro_is_found_for_a_clock_run(self):
+        self.assertIn(pa.workflow_name("listener-check · clock 2026-12-15T11:19Z"), pa.INTROS)
+
+
+class RetryTests(unittest.TestCase):
+    """gh against GitHub's API, two hundred and fifty times a day."""
+
+    def gh_with(self, *outcomes):
+        results = [subprocess.CompletedProcess([], code, stdout="ok", stderr=err)
+                   for code, err in outcomes]
+        with mock.patch.object(pa.subprocess, "run", side_effect=results) as run, \
+             mock.patch.object(pa.time, "sleep") as sleep:
+            try:
+                out = pa.gh("issue", "list")
+            except RuntimeError as exc:
+                out = exc
+        return out, run.call_count, [c.args[0] for c in sleep.call_args_list]
+
+    def test_the_500_that_started_this_is_retried(self):
+        out, calls, waits = self.gh_with(
+            (1, 'non-200 OK status code: 500 Internal Server Error body: ""'), (0, ""))
+        self.assertEqual((out, calls, waits), ("ok", 2, [5]))
+
+    def test_it_gives_up_after_three_attempts(self):
+        out, calls, waits = self.gh_with(*[(1, "HTTP 502: Bad Gateway")] * 3)
+        self.assertIsInstance(out, RuntimeError)
+        self.assertEqual((calls, waits), (3, [5, 15]))
+
+    def test_a_real_answer_is_not_retried(self):
+        out, calls, waits = self.gh_with((1, "HTTP 404: Not Found"))
+        self.assertIsInstance(out, RuntimeError)
+        self.assertEqual((calls, waits), (1, []))
+
+
+class OutcomeTests(unittest.TestCase):
+    """What an error means depends on what the run being reported did."""
+
+    def outcome(self, conclusion):
+        def broken(*args):
+            raise RuntimeError("gh issue list failed: 500 Internal Server Error")
+        env = {"WORKFLOW": "mailing-list · clock 2026-12-15T11:24Z",
+               "CONCLUSION": conclusion, "RUN_ID": "42"}
+        with mock.patch.dict(os.environ, env), mock.patch.object(pa, "gh", broken):
+            return pa.run()
+
+    def test_after_a_success_it_is_a_warning_not_a_failed_job(self):
+        self.assertEqual(self.outcome("success"), 0)
+
+    def test_after_a_failure_the_job_still_fails_visibly(self):
+        for conclusion in sorted(pa.FAILED):
+            with self.subTest(conclusion=conclusion):
+                out = self.outcome(conclusion)
+                self.assertIsInstance(out, str)
+                self.assertIn("could not record the failure", out)
+
+
+class WiringTests(unittest.TestCase):
+    WORKFLOW = Path(__file__).resolve().parent.parent / ".github/workflows/alert-on-failure.yml"
+
+    def test_alerts_are_keyed_on_the_workflow_not_the_runs_title(self):
+        text = self.WORKFLOW.read_text(encoding="utf-8")
+        code = "\n".join(l for l in text.splitlines() if not l.lstrip().startswith("#"))
+        self.assertNotIn("workflow_run.name", code)
+        self.assertIn("WORKFLOW: ${{ github.event.workflow.name }}", code)
+        self.assertIn("group: alert-${{ github.event.workflow.name }}", code)
 
 
 if __name__ == "__main__":
