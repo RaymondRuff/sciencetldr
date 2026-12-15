@@ -7,7 +7,7 @@
     <description><![CDATA[<p>Ten-minute paper summaries for scientists and experts.</p><p>Two episodes a week: Mondays feature the top-scoring paper from a curated weekly digest of T cell engager, bispecific antibody, and protein engineering literature. Fridays cover the top trending paper on PubMed — any field, whatever's catching the research community's attention that week.</p><p>Hosted by Raymond Ruff, a protein scientist working in translational immunotherapeutics. Audio is generated with NotebookLM; the host prompt aims for measured scientific skepticism rather than hype.</p><p>Feedback and paper suggestions: <a href="mailto:sciencetldrpod@gmail.com">sciencetldrpod@gmail.com</a></p>]]></description>
     <language>en</language>
     <copyright>Raymond Ruff 2023</copyright>
-    <lastBuildDate>Mon, 14 Dec 2026 11:20:46 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 15 Dec 2026 11:18:57 +0000</lastBuildDate>
     <generator>sciencetldr/feed_builder.py</generator>
     <itunes:author>Raymond Ruff</itunes:author>
     <itunes:type>episodic</itunes:type>
@@ -3060,6 +3060,49 @@
       <podcast:episode>110</podcast:episode>
       <itunes:explicit>false</itunes:explicit>
       <pubDate>Mon, 14 Dec 2026 11:20:46 +0000</pubDate>
+    </item>
+    <item>
+      <title><![CDATA[Episode 111: A tumor-to-brainstem circuit drives sympathetic outflow and myelopoiesis in
+                    <i>BAP1</i>
+                    -deficient cancers]]></title>
+      <itunes:title><![CDATA[A tumor-to-brainstem circuit drives sympathetic outflow and myelopoiesis in
+                    <i>BAP1</i>
+                    -deficient cancers]]></itunes:title>
+      <description><![CDATA[<p><strong><a href="https://doi.org/10.1126/science.aed1271">A tumor-to-brainstem circuit drives sympathetic outflow and myelopoiesis in BAP1-deficient cancers</a></strong></p>
+<p><em>Science, 2026</em></p>
+<p>DOI: <a href="https://doi.org/10.1126/science.aed1271">10.1126/science.aed1271</a></p>
+<p><strong>Question:</strong> Does loss of the tumour suppressor BAP1 let a tumour engage a defined brain circuit to drive systemic sympathetic and immune changes?</p>
+<p><strong>Answer:</strong> In mice, BAP1-deficient tumours upregulate DBH, secrete norepinephrine, remodel vagal sensory nerves and activate the locus coeruleus, driving adrenal norepinephrine and ADRB2-dependent myeloid bias; the human evidence is retrospective association only (32 mutant vs 230 wild-type patients).</p>
+<p><strong>Three takeaways</strong></p>
+<ol>
+<li>Tracer timing (nodose ganglion by day 3, sympathetic ganglia by day 5) plus local capsaicin ablation place a vagal sensory leg first in the route.</li>
+<li>Tumour norepinephrine comes from H2AK119ub1-licensed DBH; catalytically dead BAP1 fails to rescue the overproduction.</li>
+<li>Hematopoietic-specific Adrb2 deletion abolished myeloid-biased progenitor expansion and most of the growth advantage of Bap1-knockout tumours.</li>
+</ol>
+<hr />
+<p><strong>Not getting the weekly digest?</strong> Monday's episode is the top paper from our literature digest, emailed free every Monday morning. To subscribe, email <a href="mailto:sciencetldrpod@gmail.com?subject=Subscribe">sciencetldrpod@gmail.com</a> with <strong>Subscribe</strong> as the subject — just that one word. Every digest carries a one-click unsubscribe link, and the address is never shared.</p>]]></description>
+      <content:encoded><![CDATA[<p><strong><a href="https://doi.org/10.1126/science.aed1271">A tumor-to-brainstem circuit drives sympathetic outflow and myelopoiesis in BAP1-deficient cancers</a></strong></p>
+<p><em>Science, 2026</em></p>
+<p>DOI: <a href="https://doi.org/10.1126/science.aed1271">10.1126/science.aed1271</a></p>
+<p><strong>Question:</strong> Does loss of the tumour suppressor BAP1 let a tumour engage a defined brain circuit to drive systemic sympathetic and immune changes?</p>
+<p><strong>Answer:</strong> In mice, BAP1-deficient tumours upregulate DBH, secrete norepinephrine, remodel vagal sensory nerves and activate the locus coeruleus, driving adrenal norepinephrine and ADRB2-dependent myeloid bias; the human evidence is retrospective association only (32 mutant vs 230 wild-type patients).</p>
+<p><strong>Three takeaways</strong></p>
+<ol>
+<li>Tracer timing (nodose ganglion by day 3, sympathetic ganglia by day 5) plus local capsaicin ablation place a vagal sensory leg first in the route.</li>
+<li>Tumour norepinephrine comes from H2AK119ub1-licensed DBH; catalytically dead BAP1 fails to rescue the overproduction.</li>
+<li>Hematopoietic-specific Adrb2 deletion abolished myeloid-biased progenitor expansion and most of the growth advantage of Bap1-knockout tumours.</li>
+</ol>
+<hr />
+<p><strong>Not getting the weekly digest?</strong> Monday's episode is the top paper from our literature digest, emailed free every Monday morning. To subscribe, email <a href="mailto:sciencetldrpod@gmail.com?subject=Subscribe">sciencetldrpod@gmail.com</a> with <strong>Subscribe</strong> as the subject — just that one word. Every digest carries a one-click unsubscribe link, and the address is never shared.</p>]]></content:encoded>
+      <link>https://raymondruff.github.io/sciencetldr/#episode-111</link>
+      <enclosure url="https://pub-ac61f5acb73c4c0da8d1d8dee7f7ddb4.r2.dev/episodes/111-a-tumor-to-brainstem-circuit-drives-sympathetic-outflow-and.mp3" length="6170713" type="audio/mpeg"/>
+      <guid isPermaLink="false">78a913e5-0d55-4de3-abbb-007498e81d5e</guid>
+      <itunes:duration>514</itunes:duration>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>111</itunes:episode>
+      <podcast:episode>111</podcast:episode>
+      <itunes:explicit>false</itunes:explicit>
+      <pubDate>Tue, 15 Dec 2026 11:18:57 +0000</pubDate>
     </item>
   </channel>
 </rss>
