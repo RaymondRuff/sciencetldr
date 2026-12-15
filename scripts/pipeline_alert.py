@@ -10,6 +10,19 @@ recovery one more.
 
 Standard library and the `gh` CLI only, so the job needs no dependency install.
 
+Since the Cloudflare clock, this runs after every clock-started run too — about
+two hundred and fifty times a day, nearly all of them successes with nothing
+to close. Two things follow. A run's own title is "mailing-list · clock
+2026-12-15T11:24Z", unique to that run, so the alert is keyed on the workflow's
+name with any clock suffix removed (`workflow_name`); keyed on the title, every
+failed slot opened its own Issue and no success could ever close one. And at
+that volume GitHub's API will sometimes answer 500, so `gh` retries what looks
+transient, and an error while merely checking for an alert to close is a
+warning, not a failed job — on 2026-12-15 one such 500 sent the owner a "run
+failed" email about a run that had succeeded. A failure that cannot be
+recorded still fails the job, so GitHub's own failure email remains the alarm
+of last resort.
+
 Environment (set by the workflow):
   WORKFLOW, CONCLUSION, RUN_URL, RUN_ID, EVENT, OWNER, GH_TOKEN, GH_REPO
 """
@@ -17,8 +30,10 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
+import time
 from datetime import datetime, timezone
 
 ALERT_LABEL = "pipeline-alert"
@@ -26,6 +41,24 @@ FAILED = {"failure", "timed_out", "startup_failure"}
 LOG_LINES = 40
 
 OPEN, UPDATE, CLOSE, NOTHING = "open", "update", "close", "nothing"
+
+
+# The clock's run-name suffix: "<workflow> · clock 2026-12-15T11:24Z".
+CLOCK_SUFFIX = re.compile(r"\s+·\s+clock\s+\S+$")
+
+# gh's stderr for an error worth one more try: a 5xx, or the connection
+# dropping. A 4xx is a real answer and is not retried.
+TRANSIENT = re.compile(
+    r"\b50[0-4]\b|Internal Server Error|Bad Gateway|Service Unavailable|"
+    r"Gateway Time-?out|timed out|connection reset|unexpected EOF",
+    re.IGNORECASE,
+)
+RETRY_WAITS = (5, 15)  # seconds before the second and third attempts
+
+
+def workflow_name(raw: str) -> str:
+    """The workflow a run belongs to, whatever that run was titled."""
+    return CLOCK_SUFFIX.sub("", raw.strip())
 
 
 def title_for(workflow: str) -> str:
@@ -78,10 +111,21 @@ def render_body(*, workflow: str, run_url: str, event: str, count: int, first: s
 
 
 def gh(*args: str) -> str:
-    result = subprocess.run(["gh", *args], capture_output=True, text=True, encoding="utf-8")
-    if result.returncode != 0:
-        raise RuntimeError(f"gh {' '.join(args[:2])} failed: {result.stderr.strip()}")
-    return result.stdout
+    """Run gh, retrying an error that looks transient.
+
+    Writes are retried too: if a create did land before a 502, the cost is a
+    duplicate alert, which is better than a lost one.
+    """
+    for wait in (*RETRY_WAITS, None):
+        result = subprocess.run(["gh", *args], capture_output=True, text=True, encoding="utf-8")
+        if result.returncode == 0:
+            return result.stdout
+        error = result.stderr.strip()
+        if wait is None or not TRANSIENT.search(error):
+            raise RuntimeError(f"gh {' '.join(args[:2])} failed: {error}")
+        print(f"[alert] gh {' '.join(args[:2])} failed ({error[:120]}); retrying in {wait}s")
+        time.sleep(wait)
+    raise AssertionError("unreachable")
 
 
 def open_alert(workflow: str) -> dict | None:
@@ -152,7 +196,7 @@ def first_failed(body: str) -> str:
 
 
 def main() -> None:
-    workflow = os.environ["WORKFLOW"]
+    workflow = workflow_name(os.environ["WORKFLOW"])
     conclusion = os.environ.get("CONCLUSION", "")
     run_url = os.environ.get("RUN_URL", "")
     run_id = os.environ.get("RUN_ID", "")
@@ -197,8 +241,20 @@ def main() -> None:
     print(gh(*args).strip())
 
 
-if __name__ == "__main__":
+def run() -> int | str:
+    """main(), with what an error means decided by the run it was about."""
     try:
         main()
-    except Exception as exc:  # noqa: BLE001 - say why, and fail the alert job visibly
-        sys.exit(f"[alert] could not record the failure: {exc}")
+    except Exception as exc:  # noqa: BLE001 - say why
+        if os.environ.get("CONCLUSION", "") in FAILED:
+            # Fail visibly: GitHub's own failure email is the last alarm left.
+            return f"[alert] could not record the failure: {exc}"
+        # Only housekeeping after a success. Nothing is broken, and the
+        # workflow's next success looks for an alert to close again.
+        print(f"::warning title=alert housekeeping skipped::"
+              f"could not check for an alert to close: {exc}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(run())
