@@ -17,6 +17,8 @@ from pathlib import Path
 import markdown
 from lxml import etree
 
+from titles import clean_title
+
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
@@ -142,9 +144,9 @@ def build_feed(channel: dict, episodes: list[dict], base_url: str) -> bytes:
     # the tie, so the feed is the same whatever order the disk lists them in.
     for ep in sorted(episodes, key=lambda e: (e["episode_number"], _published(e))):
         item = _sub(ch, "item")
-        _cdata(item, "title", ep["title"])
+        _cdata(item, "title", clean_title(ep["title"]))
         if ep.get("itunes_title"):
-            _cdata(item, _q("itunes", "title"), ep["itunes_title"])
+            _cdata(item, _q("itunes", "title"), clean_title(ep["itunes_title"]))
         notes = description_html(ep["description"])
         _cdata(item, "description", notes)
         _cdata(item, _q("content", "encoded"), notes)
