@@ -15,6 +15,10 @@ import paper_text
 
 UNPAYWALL_EMAIL = os.environ.get("UNPAYWALL_EMAIL", "sciencetldrpod@gmail.com")
 
+# elink's name for "this PubMed record's own full text in PMC". Its siblings,
+# pubmed_pmc_refs and the rest, point at other papers.
+PMC_SELF_LINK = "pubmed_pmc"
+
 
 def pmid_to_pmcid(pmid: str) -> Optional[str]:
     """The PMCID for a PMID, from NCBI elink.
@@ -24,18 +28,33 @@ def pmid_to_pmcid(pmid: str) -> Optional[str]:
     each candidate — so an unretried 429 here would cost an episode just as
     the one in the trending crawl did on 2026-12-11. It also used to read
     NCBI_API_KEY once at import, which ncbi_get now does per call.
+
+    Only the `pubmed_pmc` link is the paper itself. Asked for pubmed→pmc
+    without a link name, elink also answers `pubmed_pmc_refs`: the PMC
+    articles that *cite* the paper. This used to take the first set it got,
+    so a paper not in PMC but cited by one that is resolved to the citing
+    paper's PDF. On 2026-12-18 two Friday stand-ins, a 2013 Obes Surg paper
+    and a 2006 JCEM paper, resolved to a Childhood Obesity paper and a 2026
+    Nutrients paper. PMC answered both with a page rather than a PDF, so
+    nothing was staged; had it served the PDFs, an episode would have been
+    written from another paper under this one's title. So the link name is
+    asked for and checked.
     """
     resp = paper_text.ncbi_get(
         f"{paper_text.NCBI_EUTILS}/elink.fcgi",
-        {"dbfrom": "pubmed", "db": "pmc", "id": pmid, "retmode": "json"},
+        {
+            "dbfrom": "pubmed",
+            "db": "pmc",
+            "linkname": PMC_SELF_LINK,
+            "id": pmid,
+            "retmode": "json",
+        },
         timeout=20,
     )
-    linksets = resp.json().get("linksets", [])
-    if not linksets:
-        return None
-    for db in linksets[0].get("linksetdbs", []):
-        if db.get("dbto") == "pmc" and db.get("links"):
-            return f"PMC{db['links'][0]}"
+    for linkset in resp.json().get("linksets", []):
+        for db in linkset.get("linksetdbs", []):
+            if db.get("linkname") == PMC_SELF_LINK and db.get("links"):
+                return f"PMC{db['links'][0]}"
     return None
 
 
