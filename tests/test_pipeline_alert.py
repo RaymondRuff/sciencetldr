@@ -233,5 +233,59 @@ class WiringTests(unittest.TestCase):
         self.assertIn("group: alert-${{ github.event.workflow.name }}", code)
 
 
+class CoverageTests(unittest.TestCase):
+    """Every workflow either alerts on failure or is exempted here, with a reason.
+
+    The alert Issue is the only failure email once GitHub's own per-run
+    "Run failed" mail is switched off, so a workflow missing from the list
+    would fail in silence. And workflow_run ignores a name that matches no
+    workflow, so a typo in the list would too.
+    """
+
+    WORKFLOWS = Path(__file__).resolve().parent.parent / ".github/workflows"
+
+    # Started by hand, so whoever started it is watching it.
+    EXEMPT = {
+        "add-paper": "run by hand from Actions; its result is on screen",
+        "migrate-audio": "the one-off move to R2, run by hand",
+        "alert-on-failure": "the alerter itself; watching it would loop",
+    }
+
+    def names(self) -> set[str]:
+        found = set()
+        for path in self.WORKFLOWS.glob("*.y*ml"):
+            for line in path.read_text(encoding="utf-8").splitlines():
+                if line.startswith("name:"):
+                    found.add(line.split(":", 1)[1].strip().strip("'\""))
+                    break
+        return found
+
+    def watched(self) -> list[str]:
+        text = (self.WORKFLOWS / "alert-on-failure.yml").read_text(encoding="utf-8")
+        block = text.split("    workflows:\n", 1)[1].split("    types:", 1)[0]
+        return [l.strip()[2:].strip() for l in block.splitlines() if l.strip().startswith("- ")]
+
+    def test_every_workflow_alerts_or_is_exempt(self):
+        silent = self.names() - set(self.watched()) - set(self.EXEMPT)
+        self.assertEqual(silent, set(), "add these to alert-on-failure.yml, or exempt them here")
+
+    def test_every_watched_name_is_a_real_workflow(self):
+        self.assertEqual(set(self.watched()) - self.names(), set())
+
+    def test_nothing_is_both_watched_and_exempt(self):
+        self.assertEqual(set(self.watched()) & set(self.EXEMPT), set())
+
+    def test_the_two_that_were_missing_are_watched(self):
+        self.assertIn("land-checked-script", self.watched())
+        self.assertIn("schedule-health", self.watched())
+
+    def test_their_alerts_say_what_a_failure_means(self):
+        for name in ("land-checked-script", "schedule-health"):
+            with self.subTest(name=name):
+                body = pa.render_body(workflow=name, run_url="u", event="push",
+                                      count=1, first="f", log="")
+                self.assertNotIn("Nothing downstream of it will run", body)
+
+
 if __name__ == "__main__":
     unittest.main()

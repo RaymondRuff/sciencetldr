@@ -88,6 +88,20 @@ INTROS = {
         "The **listener check** found something a listener would notice, or that "
         "the Cloudflare clock has stopped. The end of the failed log says what."
     ),
+    "land-checked-script": (
+        "**land-checked-script** could not put a fact-checked script on main. "
+        "Nothing is lost: the script is still on its `claude/routine-issue-<N>` "
+        "branch, which the run's log names. But no audio is made for it "
+        "until it lands. Once the cause is fixed, Actions → land-checked-script "
+        "→ Run workflow with that branch lands it. A script the checker held "
+        "back is not a failure and never opens this Issue."
+    ),
+    "schedule-health": (
+        "**schedule-health** could not produce its weekly report on whether "
+        "scheduled runs happen. Nothing in the pipeline depends on the report, "
+        "so episodes are unaffected; the listener check is what notices a "
+        "stopped clock."
+    ),
 }
 
 
