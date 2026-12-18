@@ -242,7 +242,9 @@ class ResolverTests(unittest.TestCase):
     def test_elink_is_keyed_and_retried_like_every_other_ncbi_call(self):
         import paper_resolver
 
-        linked = {"linksets": [{"linksetdbs": [{"dbto": "pmc", "links": ["123"]}]}]}
+        linked = {"linksets": [{"linksetdbs": [
+            {"dbto": "pmc", "linkname": "pubmed_pmc", "links": ["123"]},
+        ]}]}
         caller = Caller([Resp(429), Resp(200, linked)])
         with mock.patch.dict("os.environ", {"NCBI_API_KEY": "k"}), \
              mock.patch.object(paper_text.requests, "get", caller), \
@@ -251,3 +253,54 @@ class ResolverTests(unittest.TestCase):
         self.assertEqual(len(caller.calls), 2)
         self.assertEqual(caller.calls[0]["params"]["tool"], "sciencetldr")
         self.assertEqual(caller.calls[0]["params"]["api_key"], "k")
+
+
+class OwnPmcCopyTests(unittest.TestCase):
+    """A PMID resolves to its own PMC copy, never to a paper that cites it.
+
+    The shapes are elink's JSON. On 2026-12-18 the Obes Surg paper
+    PMID 23519633 is not in PMC, and elink answered only its citing
+    articles, the first being PMC13622971, a Childhood Obesity paper.
+    """
+
+    def setUp(self):
+        paper_text._ncbi_last_call = 0.0
+
+    def resolve(self, payload):
+        import paper_resolver
+
+        caller = Caller([Resp(200, payload)])
+        with mock.patch.object(paper_text.requests, "get", caller):
+            return paper_resolver.pmid_to_pmcid("23519633"), caller
+
+    def test_citing_articles_alone_are_not_the_paper(self):
+        cited_only = {"linksets": [{"dbfrom": "pubmed", "ids": ["23519633"], "linksetdbs": [
+            {"dbto": "pmc", "linkname": "pubmed_pmc_refs", "links": ["13622971", "12000001"]},
+        ]}]}
+        found, _ = self.resolve(cited_only)
+        self.assertIsNone(found)
+
+    def test_own_copy_wins_even_when_citations_come_first(self):
+        both = {"linksets": [{"linksetdbs": [
+            {"dbto": "pmc", "linkname": "pubmed_pmc_refs", "links": ["13622971"]},
+            {"dbto": "pmc", "linkname": "pubmed_pmc", "links": ["2874359"]},
+        ]}]}
+        found, _ = self.resolve(both)
+        self.assertEqual(found, "PMC2874359")
+
+    def test_asks_elink_for_the_own_copy_link_only(self):
+        _, caller = self.resolve({"linksets": []})
+        self.assertEqual(caller.calls[0]["params"]["linkname"], "pubmed_pmc")
+
+    def test_no_pmc_link_falls_through_to_unpaywall(self):
+        import paper_resolver
+
+        cited_only = {"linksets": [{"linksetdbs": [
+            {"dbto": "pmc", "linkname": "pubmed_pmc_refs", "links": ["13861896"]},
+        ]}]}
+        caller = Caller([Resp(200, cited_only)])
+        with mock.patch.object(paper_text.requests, "get", caller), \
+             mock.patch.object(paper_resolver, "unpaywall_pdf", return_value=None) as unpaywall:
+            url = paper_resolver.resolve_pdf(doi="10.1210/jc.2006-0382", pmid="16968804")
+        self.assertIsNone(url)
+        unpaywall.assert_called_once_with("10.1210/jc.2006-0382")
