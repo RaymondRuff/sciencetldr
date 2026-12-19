@@ -1,0 +1,83 @@
+{
+  "guid": "5cd3aedc-6a35-442a-a9f7-57ae03b992ad",
+  "title": "Episode 112: Trending — The effects of pre- and post-natal sunlight exposure on human growth: evidence from the Southern Hemisphere",
+  "itunes_title": "Trending — The effects of pre- and post-natal sunlight exposure on human growth: evidence from the Southern Hemisphere",
+  "description": "**Top Trending Friday** — our weekly pick of the most-discussed paper on PubMed this week.\n\n**[The effects of pre- and post-natal sunlight exposure on human growth: evidence from the Southern Hemisphere](https://doi.org/10.1016/s0378-3782(00)00102-x)**\n\n*Early Human Development, 2000*\n\nDOI: [10.1016/s0378-3782(00)00102-x](https://doi.org/10.1016/s0378-3782(00)00102-x)\n\n**Question:** Does sunshine during pregnancy explain why height varies with month of birth, and which part of pregnancy matters?\n\n**Answer:** Birth size cycled with sunshine across 20,021 Dunedin births; in the 1,037-member cohort, height tracked prenatal sunshine with signs that flip by age. Sunlight is never separated from other seasonal factors.\n\n**Three takeaways**\n\n1. Height varied up to 8 mm by birth month, peaking in October (spring) as Austria's peaked in its spring: a hint of a seasonal rather than calendrical cause, from an untested comparison across ages.\n2. In a cohort born within one year, trimester-by-age sunshine correlations cannot separate sunlight from anything else seasonal.\n3. The strongest predictor, third-trimester sunshine, gave r = 0.117 (about 1% of variance) in a model without parental height.\n\n---\n\n**Not getting the weekly digest?** Monday's episode is the top paper from our literature digest, emailed free every Monday morning. To subscribe, email [sciencetldrpod@gmail.com](mailto:sciencetldrpod@gmail.com?subject=Subscribe) with **Subscribe** as the subject — just that one word. Every digest carries a one-click unsubscribe link, and the address is never shared.",
+  "pub_date": "Sat, 19 Dec 2026 11:13:14 +0000",
+  "duration_seconds": 521,
+  "episode_number": 112,
+  "episode_type": "full",
+  "explicit": "false",
+  "enclosure_filename": "112-the-effects-of-pre-and-post-natal-sunlight-exposure-on-human.mp3",
+  "enclosure_length_bytes": 6256034,
+  "source_metadata": {
+    "title": "The effects of pre- and post-natal sunlight exposure on human growth: evidence from the Southern Hemisphere",
+    "doi": "10.1016/s0378-3782(00)00102-x",
+    "dice_score": null,
+    "pdf_url": null,
+    "source": "friday-trending",
+    "digest_excerpt": "PubMed Trending #2\nPMID: 11054582\nCitation: Early Hum Dev. 2000 Nov;60(1):35-42. doi: 10.1016/s0378-3782(00)00102-x.",
+    "pdf_deadline": "2026-12-18T05:00:00Z",
+    "runner_up": null,
+    "stand_ins": [
+      {
+        "title": "Comparative efficacy of methylphenidate versus atomoxetine in the treatment of children and adolescents with attention-deficit/hyperactivity disorder: a systematic review and meta-analysis",
+        "doi": "10.1080/09297049.2026.2771270",
+        "raw": "PubMed Trending #3\nPMID: 43182093\nCitation: Child Neuropsychol. 2026 Dec 13:1-32. doi: 10.1080/09297049.2026.2771270. Online ahead of print.",
+        "pmid": "43182093",
+        "journal_citation": "Child Neuropsychol. 2026 Dec 13:1-32. doi: 10.1080/09297049.2026.2771270. Online ahead of print.",
+        "rank": 3
+      },
+      {
+        "title": "Global, regional, and national disease burden attributable to dietary risks in adults aged 25 years and older, 1990–2023: a systematic analysis for the Global Burden of Disease Study 2023",
+        "doi": "10.1016/S2468-2667(26)00254-9",
+        "raw": "PubMed Trending #4\nPMID: 43192594\nCitation: Lancet Public Health. 2026 Dec 15:S2468-2667(26)00254-9. doi: 10.1016/S2468-2667(26)00254-9. Online ahead of print.",
+        "pmid": "43192594",
+        "journal_citation": "Lancet Public Health. 2026 Dec 15:S2468-2667(26)00254-9. doi: 10.1016/S2468-2667(26)00254-9. Online ahead of print.",
+        "rank": 4
+      },
+      {
+        "title": "The Stigma of Obesity Surgery: Negative Evaluations Based on Weight Loss History",
+        "doi": "10.1007/s11695-013-0918-y",
+        "raw": "PubMed Trending #5\nPMID: 23519633\nCitation: Obes Surg. 2013 Oct;23(10):1545-50. doi: 10.1007/s11695-013-0918-y.",
+        "pmid": "23519633",
+        "journal_citation": "Obes Surg. 2013 Oct;23(10):1545-50. doi: 10.1007/s11695-013-0918-y.",
+        "rank": 5
+      },
+      {
+        "title": "The hydrolyzable gallotannin, penta- O-galloyl-β- d-glucopyranoside, inhibits the formation of advanced glycation endproducts by protecting protein structure",
+        "doi": "10.1039/c4mb00722k",
+        "raw": "PubMed Trending #6\nPMID: 25789915\nCitation: Mol Biosyst. 2015 May;11(5):1338-47. doi: 10.1039/c4mb00722k.",
+        "pmid": "25789915",
+        "journal_citation": "Mol Biosyst. 2015 May;11(5):1338-47. doi: 10.1039/c4mb00722k.",
+        "rank": 6
+      },
+      {
+        "title": "Dynamic Strength Training Improves Insulin Sensitivity without Altering Plasma Levels and Gene Expression of Adipokines in Subcutaneous Adipose Tissue in Obese Men",
+        "doi": "10.1210/jc.2006-0382",
+        "raw": "PubMed Trending #7\nPMID: 16968804\nCitation: J Clin Endocrinol Metab. 2006 Dec;91(12):5107-12. doi: 10.1210/jc.2006-0382. Epub 2006 Sep 12.",
+        "pmid": "16968804",
+        "journal_citation": "J Clin Endocrinol Metab. 2006 Dec;91(12):5107-12. doi: 10.1210/jc.2006-0382. Epub 2006 Sep 12.",
+        "rank": 7
+      },
+      {
+        "title": "Acute encephalopathy in a neonate: a diagnostic odyssey leading to maple syrup urine disease (MSUD)",
+        "doi": "10.1136/bcr-2024-263603",
+        "raw": "PubMed Trending #8\nPMID: 40132917\nCitation: BMJ Case Rep. 2025 Mar 25;18(3):e263603. doi: 10.1136/bcr-2024-263603.",
+        "pmid": "40132917",
+        "journal_citation": "BMJ Case Rep. 2025 Mar 25;18(3):e263603. doi: 10.1136/bcr-2024-263603.",
+        "rank": 8
+      }
+    ],
+    "authors": [
+      "Karen E Waldie",
+      "Richie Poulton",
+      "Ian J Kirk",
+      "Phil A Silva"
+    ],
+    "journal": "Early Human Development",
+    "abstract": "Several recent studies have reported a causal association between stature and month of birth. Perinatal exposure to sunlight has been suggested as the principal factor underlying this relationship, although the mechanisms involved remain a matter of debate. The longitudinal design of the present study allowed us to directly test the influence of perinatal sunlight exposure (and other meteorological and behavioural factors) on body size at birth and at regular intervals up to age 26. The findings confirmed that pre-natal sunlight is one of the most significant determinants of height. However, the trimester of greatest influence differs depending on the age at which study members were measured.",
+    "source_url": "https://doi.org/10.1016/s0378-3782(00)00102-x"
+  },
+  "source_issue": 188
+}

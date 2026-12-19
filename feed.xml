@@ -7,7 +7,7 @@
     <description><![CDATA[<p>Ten-minute paper summaries for scientists and experts.</p><p>Two episodes a week: Mondays feature the top-scoring paper from a curated weekly digest of T cell engager, bispecific antibody, and protein engineering literature. Fridays cover the top trending paper on PubMed — any field, whatever's catching the research community's attention that week.</p><p>Hosted by Raymond Ruff, a protein scientist working in translational immunotherapeutics. Audio is generated with NotebookLM; the host prompt aims for measured scientific skepticism rather than hype.</p><p>Feedback and paper suggestions: <a href="mailto:sciencetldrpod@gmail.com">sciencetldrpod@gmail.com</a></p>]]></description>
     <language>en</language>
     <copyright>Raymond Ruff 2023</copyright>
-    <lastBuildDate>Tue, 15 Dec 2026 11:18:57 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 19 Dec 2026 11:13:14 +0000</lastBuildDate>
     <generator>sciencetldr/feed_builder.py</generator>
     <itunes:author>Raymond Ruff</itunes:author>
     <itunes:type>episodic</itunes:type>
@@ -3097,6 +3097,47 @@
       <podcast:episode>111</podcast:episode>
       <itunes:explicit>false</itunes:explicit>
       <pubDate>Tue, 15 Dec 2026 11:18:57 +0000</pubDate>
+    </item>
+    <item>
+      <title><![CDATA[Episode 112: Trending — The effects of pre- and post-natal sunlight exposure on human growth: evidence from the Southern Hemisphere]]></title>
+      <itunes:title><![CDATA[Trending — The effects of pre- and post-natal sunlight exposure on human growth: evidence from the Southern Hemisphere]]></itunes:title>
+      <description><![CDATA[<p><strong>Top Trending Friday</strong> — our weekly pick of the most-discussed paper on PubMed this week.</p>
+<p><strong><a href="https://doi.org/10.1016/s0378-3782(00)00102-x">The effects of pre- and post-natal sunlight exposure on human growth: evidence from the Southern Hemisphere</a></strong></p>
+<p><em>Early Human Development, 2000</em></p>
+<p>DOI: <a href="https://doi.org/10.1016/s0378-3782(00)00102-x">10.1016/s0378-3782(00)00102-x</a></p>
+<p><strong>Question:</strong> Does sunshine during pregnancy explain why height varies with month of birth, and which part of pregnancy matters?</p>
+<p><strong>Answer:</strong> Birth size cycled with sunshine across 20,021 Dunedin births; in the 1,037-member cohort, height tracked prenatal sunshine with signs that flip by age. Sunlight is never separated from other seasonal factors.</p>
+<p><strong>Three takeaways</strong></p>
+<ol>
+<li>Height varied up to 8 mm by birth month, peaking in October (spring) as Austria's peaked in its spring: a hint of a seasonal rather than calendrical cause, from an untested comparison across ages.</li>
+<li>In a cohort born within one year, trimester-by-age sunshine correlations cannot separate sunlight from anything else seasonal.</li>
+<li>The strongest predictor, third-trimester sunshine, gave r = 0.117 (about 1% of variance) in a model without parental height.</li>
+</ol>
+<hr />
+<p><strong>Not getting the weekly digest?</strong> Monday's episode is the top paper from our literature digest, emailed free every Monday morning. To subscribe, email <a href="mailto:sciencetldrpod@gmail.com?subject=Subscribe">sciencetldrpod@gmail.com</a> with <strong>Subscribe</strong> as the subject — just that one word. Every digest carries a one-click unsubscribe link, and the address is never shared.</p>]]></description>
+      <content:encoded><![CDATA[<p><strong>Top Trending Friday</strong> — our weekly pick of the most-discussed paper on PubMed this week.</p>
+<p><strong><a href="https://doi.org/10.1016/s0378-3782(00)00102-x">The effects of pre- and post-natal sunlight exposure on human growth: evidence from the Southern Hemisphere</a></strong></p>
+<p><em>Early Human Development, 2000</em></p>
+<p>DOI: <a href="https://doi.org/10.1016/s0378-3782(00)00102-x">10.1016/s0378-3782(00)00102-x</a></p>
+<p><strong>Question:</strong> Does sunshine during pregnancy explain why height varies with month of birth, and which part of pregnancy matters?</p>
+<p><strong>Answer:</strong> Birth size cycled with sunshine across 20,021 Dunedin births; in the 1,037-member cohort, height tracked prenatal sunshine with signs that flip by age. Sunlight is never separated from other seasonal factors.</p>
+<p><strong>Three takeaways</strong></p>
+<ol>
+<li>Height varied up to 8 mm by birth month, peaking in October (spring) as Austria's peaked in its spring: a hint of a seasonal rather than calendrical cause, from an untested comparison across ages.</li>
+<li>In a cohort born within one year, trimester-by-age sunshine correlations cannot separate sunlight from anything else seasonal.</li>
+<li>The strongest predictor, third-trimester sunshine, gave r = 0.117 (about 1% of variance) in a model without parental height.</li>
+</ol>
+<hr />
+<p><strong>Not getting the weekly digest?</strong> Monday's episode is the top paper from our literature digest, emailed free every Monday morning. To subscribe, email <a href="mailto:sciencetldrpod@gmail.com?subject=Subscribe">sciencetldrpod@gmail.com</a> with <strong>Subscribe</strong> as the subject — just that one word. Every digest carries a one-click unsubscribe link, and the address is never shared.</p>]]></content:encoded>
+      <link>https://raymondruff.github.io/sciencetldr/#episode-112</link>
+      <enclosure url="https://pub-ac61f5acb73c4c0da8d1d8dee7f7ddb4.r2.dev/episodes/112-the-effects-of-pre-and-post-natal-sunlight-exposure-on-human.mp3" length="6256034" type="audio/mpeg"/>
+      <guid isPermaLink="false">5cd3aedc-6a35-442a-a9f7-57ae03b992ad</guid>
+      <itunes:duration>521</itunes:duration>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>112</itunes:episode>
+      <podcast:episode>112</podcast:episode>
+      <itunes:explicit>false</itunes:explicit>
+      <pubDate>Sat, 19 Dec 2026 11:13:14 +0000</pubDate>
     </item>
   </channel>
 </rss>
