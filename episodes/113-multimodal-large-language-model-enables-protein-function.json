@@ -1,0 +1,42 @@
+{
+  "guid": "8fbe422d-d58d-4043-bf9b-baf1e46cca6a",
+  "title": "Episode 113: Multimodal large language model enables protein function prediction",
+  "itunes_title": "Multimodal large language model enables protein function prediction",
+  "description": "**[Multimodal large language model enables protein function prediction](https://doi.org/10.1038/s41594-026-01943-z)**\n\n*Nature Structural & Molecular Biology, 2026*\n\nDOI: [10.1038/s41594-026-01943-z](https://doi.org/10.1038/s41594-026-01943-z)\n\n**Question:** Can a multimodal LLM reading an amino acid sequence generate free-text protein function descriptions better than retrieval and category-based methods?\n\n**Answer:** On 700 low-homology test proteins, expert correctness was 1.41/2 versus 0.89 for top-hit BLASTp, but the paper reports no blinding and no inter-rater agreement for that panel, and automated metrics show far narrower gaps.\n\n**Three takeaways**\n\n1. Free-text prediction beat annotation transfer on expert correctness (1.41 vs 0.89) and completeness (1.33 vs 0.86); 55.4% of predictions scored full marks.\n2. On five closed-category tasks (0.94-0.99 accuracy and F1) it drew with task-specific classifiers, and with CLEAN on EC numbers; the gain is one model, not accuracy.\n3. The AutoDock comparison (fine-tuned model, test-set-tuned threshold, 181 proteins) and the memorisation check (METEOR 0.5-0.9 to training vs 0.16 to truth) are unpersuasive.\n\n---\n\n**Not getting the weekly digest?** Monday's episode is the top paper from our literature digest, emailed free every Monday morning. To subscribe, email [sciencetldrpod@gmail.com](mailto:sciencetldrpod@gmail.com?subject=Subscribe) with **Subscribe** as the subject — just that one word. Every digest carries a one-click unsubscribe link, and the address is never shared.",
+  "pub_date": "Sun, 20 Dec 2026 11:16:45 +0000",
+  "duration_seconds": 518,
+  "episode_number": 113,
+  "episode_type": "full",
+  "explicit": "false",
+  "enclosure_filename": "113-multimodal-large-language-model-enables-protein-function.mp3",
+  "enclosure_length_bytes": 6224478,
+  "source_metadata": {
+    "title": "Multimodal large language model enables protein function prediction",
+    "doi": "10.1038/s41594-026-01943-z",
+    "dice_score": null,
+    "pdf_url": null,
+    "source": "one-off",
+    "digest_excerpt": "Queued by hand, outside the Monday digest and the Friday crawl.\nJournal: Nature Structural &amp; Molecular Biology",
+    "journal": "Nature Structural &amp; Molecular Biology",
+    "authors": [
+      "Han Guo",
+      "Mingjia Huo",
+      "Xingyi Cheng",
+      "Digvijay Singh",
+      "Hamidreza Rahmani",
+      "Ruiyi Zhang",
+      "Youwei Liang",
+      "Li Zhang",
+      "Shen Li",
+      "Philipp Gerlof",
+      "Trey Ideker",
+      "Danielle A. Grotjahn",
+      "Elizabeth Villa",
+      "Le Song",
+      "Pengtao Xie"
+    ],
+    "abstract": "Predicting the functions of proteins can greatly accelerate biological discovery and applications, where deep learning methods have recently shown great potential. However, these methods predominantly predict protein functions as discrete categories, which fails to capture the nuanced and complex nature of protein functions. Furthermore, existing methods require the development of separate models for each prediction task, a potentially resource-heavy and time-consuming process. Here we present ProteinChat, a versatile, multimodal large language model that takes a protein's amino acid sequence as input and generates comprehensive narratives describing its function. ProteinChat is trained using over 1,500,000 (protein, prompt, answer) triplets curated from the Swiss-Prot dataset, covering diverse functions. ProteinChat can universally predict a wide range of protein functions, all within a single, unified framework. Furthermore, ProteinChat supports interactive dialogs with human users, allowing for iterative refinement of predictions and deeper exploration of protein functions. Our experimental results, evaluated through both human expert assessment and automated metrics, demonstrate that ProteinChat outperforms various state-of-the-art baselines.",
+    "source_url": "https://doi.org/10.1038/s41594-026-01943-z"
+  },
+  "source_issue": 193
+}

@@ -7,7 +7,7 @@
     <description><![CDATA[<p>Ten-minute paper summaries for scientists and experts.</p><p>Two episodes a week: Mondays feature the top-scoring paper from a curated weekly digest of T cell engager, bispecific antibody, and protein engineering literature. Fridays cover the top trending paper on PubMed — any field, whatever's catching the research community's attention that week.</p><p>Hosted by Raymond Ruff, a protein scientist working in translational immunotherapeutics. Audio is generated with NotebookLM; the host prompt aims for measured scientific skepticism rather than hype.</p><p>Feedback and paper suggestions: <a href="mailto:sciencetldrpod@gmail.com">sciencetldrpod@gmail.com</a></p>]]></description>
     <language>en</language>
     <copyright>Raymond Ruff 2023</copyright>
-    <lastBuildDate>Sat, 19 Dec 2026 11:13:14 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 20 Dec 2026 11:16:45 +0000</lastBuildDate>
     <generator>sciencetldr/feed_builder.py</generator>
     <itunes:author>Raymond Ruff</itunes:author>
     <itunes:type>episodic</itunes:type>
@@ -3138,6 +3138,45 @@
       <podcast:episode>112</podcast:episode>
       <itunes:explicit>false</itunes:explicit>
       <pubDate>Sat, 19 Dec 2026 11:13:14 +0000</pubDate>
+    </item>
+    <item>
+      <title><![CDATA[Episode 113: Multimodal large language model enables protein function prediction]]></title>
+      <itunes:title><![CDATA[Multimodal large language model enables protein function prediction]]></itunes:title>
+      <description><![CDATA[<p><strong><a href="https://doi.org/10.1038/s41594-026-01943-z">Multimodal large language model enables protein function prediction</a></strong></p>
+<p><em>Nature Structural &amp; Molecular Biology, 2026</em></p>
+<p>DOI: <a href="https://doi.org/10.1038/s41594-026-01943-z">10.1038/s41594-026-01943-z</a></p>
+<p><strong>Question:</strong> Can a multimodal LLM reading an amino acid sequence generate free-text protein function descriptions better than retrieval and category-based methods?</p>
+<p><strong>Answer:</strong> On 700 low-homology test proteins, expert correctness was 1.41/2 versus 0.89 for top-hit BLASTp, but the paper reports no blinding and no inter-rater agreement for that panel, and automated metrics show far narrower gaps.</p>
+<p><strong>Three takeaways</strong></p>
+<ol>
+<li>Free-text prediction beat annotation transfer on expert correctness (1.41 vs 0.89) and completeness (1.33 vs 0.86); 55.4% of predictions scored full marks.</li>
+<li>On five closed-category tasks (0.94-0.99 accuracy and F1) it drew with task-specific classifiers, and with CLEAN on EC numbers; the gain is one model, not accuracy.</li>
+<li>The AutoDock comparison (fine-tuned model, test-set-tuned threshold, 181 proteins) and the memorisation check (METEOR 0.5-0.9 to training vs 0.16 to truth) are unpersuasive.</li>
+</ol>
+<hr />
+<p><strong>Not getting the weekly digest?</strong> Monday's episode is the top paper from our literature digest, emailed free every Monday morning. To subscribe, email <a href="mailto:sciencetldrpod@gmail.com?subject=Subscribe">sciencetldrpod@gmail.com</a> with <strong>Subscribe</strong> as the subject — just that one word. Every digest carries a one-click unsubscribe link, and the address is never shared.</p>]]></description>
+      <content:encoded><![CDATA[<p><strong><a href="https://doi.org/10.1038/s41594-026-01943-z">Multimodal large language model enables protein function prediction</a></strong></p>
+<p><em>Nature Structural &amp; Molecular Biology, 2026</em></p>
+<p>DOI: <a href="https://doi.org/10.1038/s41594-026-01943-z">10.1038/s41594-026-01943-z</a></p>
+<p><strong>Question:</strong> Can a multimodal LLM reading an amino acid sequence generate free-text protein function descriptions better than retrieval and category-based methods?</p>
+<p><strong>Answer:</strong> On 700 low-homology test proteins, expert correctness was 1.41/2 versus 0.89 for top-hit BLASTp, but the paper reports no blinding and no inter-rater agreement for that panel, and automated metrics show far narrower gaps.</p>
+<p><strong>Three takeaways</strong></p>
+<ol>
+<li>Free-text prediction beat annotation transfer on expert correctness (1.41 vs 0.89) and completeness (1.33 vs 0.86); 55.4% of predictions scored full marks.</li>
+<li>On five closed-category tasks (0.94-0.99 accuracy and F1) it drew with task-specific classifiers, and with CLEAN on EC numbers; the gain is one model, not accuracy.</li>
+<li>The AutoDock comparison (fine-tuned model, test-set-tuned threshold, 181 proteins) and the memorisation check (METEOR 0.5-0.9 to training vs 0.16 to truth) are unpersuasive.</li>
+</ol>
+<hr />
+<p><strong>Not getting the weekly digest?</strong> Monday's episode is the top paper from our literature digest, emailed free every Monday morning. To subscribe, email <a href="mailto:sciencetldrpod@gmail.com?subject=Subscribe">sciencetldrpod@gmail.com</a> with <strong>Subscribe</strong> as the subject — just that one word. Every digest carries a one-click unsubscribe link, and the address is never shared.</p>]]></content:encoded>
+      <link>https://raymondruff.github.io/sciencetldr/#episode-113</link>
+      <enclosure url="https://pub-ac61f5acb73c4c0da8d1d8dee7f7ddb4.r2.dev/episodes/113-multimodal-large-language-model-enables-protein-function.mp3" length="6224478" type="audio/mpeg"/>
+      <guid isPermaLink="false">8fbe422d-d58d-4043-bf9b-baf1e46cca6a</guid>
+      <itunes:duration>518</itunes:duration>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>113</itunes:episode>
+      <podcast:episode>113</podcast:episode>
+      <itunes:explicit>false</itunes:explicit>
+      <pubDate>Sun, 20 Dec 2026 11:16:45 +0000</pubDate>
     </item>
   </channel>
 </rss>
