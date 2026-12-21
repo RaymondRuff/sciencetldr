@@ -1,0 +1,36 @@
+{
+  "guid": "23505f66-8ea7-4e0c-b1dd-39927a9cfed5",
+  "title": "Episode 114: Generation and optimization of anti-CD8α/LAG3 bispecific antibodies for selective depletion of activated CD8 + T cells",
+  "itunes_title": "Generation and optimization of anti-CD8α/LAG3 bispecific antibodies for selective depletion of activated CD8 + T cells",
+  "description": "**Monday Immune Engager** — our weekly pick from the latest immune-engager digest.\n\n**[Generation and optimization of anti-CD8α/LAG3 bispecific antibodies for selective depletion of activated CD8+ T cells](https://doi.org/10.1080/19420862.2026.2777033)**\n\n*mAbs, 2026*\n\nDOI: [10.1080/19420862.2026.2777033](https://doi.org/10.1080/19420862.2026.2777033)\n\n**Question:** Can weakening the CD8α arm of a CD8α×LAG3 bispecific make it deplete LAG3+ CD8 T cells while sparing LAG3− ones?\n\n**Answer:** Yes in vitro and in PBMC-engrafted NSG mice; the parental bispecific was never tested in vivo.\n\n**Three takeaways**\n\n1. Selectivity is kinetic, not architectural: two arms gave 14.4-fold EC50 separation; off-rate tuning gave >99.3-fold (YF319) and >64.4-fold (YF339) — floors, as the LAG3− curves never reached an EC50 below 100 µg/mL.\n2. The cost is a ~100-fold binding-potency loss (EC50 0.01 → 1.01 µg/mL), largely absent in effector-dependent depletion (EC50 0.019 µg/mL).\n3. Developability held across all 27 bsAbs: Tm1 66–67°C, most clones >95% monomer (a subset 90–95%) after 4 weeks at 40°C, cynomolgus cross-reactivity retained. >90% binding retention after storage was shown only for YF311–YF319 (Fig. 4F).\n\n---\n\n**Not getting the weekly digest?** Monday's episode is the top paper from our literature digest, emailed free every Monday morning. To subscribe, email [sciencetldrpod@gmail.com](mailto:sciencetldrpod@gmail.com?subject=Subscribe) with **Subscribe** as the subject — just that one word. Every digest carries a one-click unsubscribe link, and the address is never shared.",
+  "pub_date": "Mon, 21 Dec 2026 11:16:47 +0000",
+  "duration_seconds": 525,
+  "episode_number": 114,
+  "episode_type": "full",
+  "explicit": "false",
+  "enclosure_filename": "114-generation-and-optimization-of-anti-cd8a-lag3-bispecific.mp3",
+  "enclosure_length_bytes": 6303966,
+  "source_metadata": {
+    "title": "Generation and optimization of anti-CD8α/LAG3 bispecific antibodies for selective depletion of activated CD8\n                    <sup>+</sup>\n                    T cells",
+    "doi": "10.1080/19420862.2026.2777033",
+    "dice_score": 4,
+    "pdf_url": "https://www.tandfonline.com/doi/pdf/10.1080/19420862.2026.2777033?needAccess=true",
+    "source": "monday-digest",
+    "digest_excerpt": "## Top Papers\n\n### 1. Generation and optimization of anti-CD8α/LAG3 bispecific antibodies for selective depletion of activated CD8+ T cells\n\nTsuji T, Nishizawa A, Fujino Y, Anan J, Nishidate A, Seki F, et al.\n\n*mAbs*\n\n[10.1080/19420862.2026.2777033](https://doi.org/10.1080/19420862.2026.2777033)\n\nCD8α × LAG3 asymmetric IgG-like bispecific, with deliberate de-tuning of the CD8α arm.\n\nThis is avidity engineering used as a selectivity filter rather than a potency lever, and it is done in the direction most programmes avoid: the CD8α arm is weakened on purpose, so that binding requires LAG3 to be present as well and the molecule reads the activation state of a T cell instead of its lineage. The affinity-tuned clones (YF319, YF339 and relatives) depleted LAG3+CD8+ cells in a PBMC-engrafted NSG mouse after a single intravenous dose while sparing LAG3−CD8+ cells, LAG3+CD4+ cells and Tregs, with cynomolgus cross-reactivity and acceptable physicochemical and storage behaviour reported alongside. The informative caveat for engager designers is that the discrimination window is set by the ratio of arm affinities and by LAG3 density, so the same arithmetic that makes this work in an autoimmune indication predicts where it breaks: antigen-low targets and transiently LAG3-positive bystanders.\n\nDICE score: 4 — A clean, in vivo-validated demonstration that deliberately lowering one arm's affinity converts a bispecific into an activation-state sensor, which is the same design arithmetic engagers need for antigen-density discrimination.",
+    "authors": [
+      "Takahiro Tsuji",
+      "Akitoshi Nishizawa",
+      "Yasuhiro Fujino",
+      "Junpei Anan",
+      "Akiko Nishidate",
+      "Fuuka Seki",
+      "Shinji Nakayama",
+      "Mikako Murase",
+      "Yuzo Koda"
+    ],
+    "journal": "mAbs",
+    "abstract": "While CD8+T cells are vital for antiviral and antitumor immunity, their aberrant activation drives tissue injury and chronic inflammation in autoimmune diseases. Depleting these pathogenic cells is a promising strategy; however, targeting CD8 alone risks nonselectively depleting naïve and protective populations, raising safety concerns. To address this challenge, we developed bispecific antibodies (bsAbs) that simultaneously target CD8α and lymphocyte-activation gene 3 (LAG3, also known as CD223), an immune checkpoint molecule expressed on activated T cells, to selectively target LAG3+CD8+T cells. Using an asymmetric immunoglobulin G (IgG)-like format, we generated CD8α × LAG3 bsAbs and optimized the affinity of the CD8α-binding arm to enhance discrimination between LAG3+CD8+ and LAG3-CD8+T cells. Among the affinity-tuned candidates, YF319, YF339, and related clones preferentially bound to LAG3+CD8+T cells, while exhibiting markedly reduced binding to LAG3-CD8+T cells and other non-target populations. Furthermore, these candidates demonstrated cross-reactivity to cynomolgus monkey antigens, FcγRIIIa reporter activity, and concentration-dependent depletion of LAG3+CD8+T cells in direct cellular assays, while retaining acceptable physicochemical properties and storage stability. Using an in vivo human PBMC-engrafted NSG mouse model, we demonstrated that a single intravenous administration of selected affinity-tuned CD8α × LAG3 bsAbs selectively depleted LAG3+CD8+T cells, while sparing LAG3-CD8+T cells, LAG3+CD4+T cells, and Tregs. These results indicate that CD8α × LAG3 bsAbs achieve selective depletion of activated CD8+T cells through dual-antigen recognition (avidity targeting) and optimized CD8-arm affinity. This strategy offers a promising antibody-based therapeutic platform for autoimmune diseases where pathogenic activated CD8+T cells drive tissue injury and chronic inflammation.",
+    "source_url": "https://doi.org/10.1080/19420862.2026.2777033"
+  },
+  "source_issue": 195
+}

@@ -7,7 +7,7 @@
     <description><![CDATA[<p>Ten-minute paper summaries for scientists and experts.</p><p>Two episodes a week: Mondays feature the top-scoring paper from a curated weekly digest of T cell engager, bispecific antibody, and protein engineering literature. Fridays cover the top trending paper on PubMed — any field, whatever's catching the research community's attention that week.</p><p>Hosted by Raymond Ruff, a protein scientist working in translational immunotherapeutics. Audio is generated with NotebookLM; the host prompt aims for measured scientific skepticism rather than hype.</p><p>Feedback and paper suggestions: <a href="mailto:sciencetldrpod@gmail.com">sciencetldrpod@gmail.com</a></p>]]></description>
     <language>en</language>
     <copyright>Raymond Ruff 2023</copyright>
-    <lastBuildDate>Sun, 20 Dec 2026 11:16:45 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 21 Dec 2026 11:16:47 +0000</lastBuildDate>
     <generator>sciencetldr/feed_builder.py</generator>
     <itunes:author>Raymond Ruff</itunes:author>
     <itunes:type>episodic</itunes:type>
@@ -3177,6 +3177,47 @@
       <podcast:episode>113</podcast:episode>
       <itunes:explicit>false</itunes:explicit>
       <pubDate>Sun, 20 Dec 2026 11:16:45 +0000</pubDate>
+    </item>
+    <item>
+      <title><![CDATA[Episode 114: Generation and optimization of anti-CD8α/LAG3 bispecific antibodies for selective depletion of activated CD8 + T cells]]></title>
+      <itunes:title><![CDATA[Generation and optimization of anti-CD8α/LAG3 bispecific antibodies for selective depletion of activated CD8 + T cells]]></itunes:title>
+      <description><![CDATA[<p><strong>Monday Immune Engager</strong> — our weekly pick from the latest immune-engager digest.</p>
+<p><strong><a href="https://doi.org/10.1080/19420862.2026.2777033">Generation and optimization of anti-CD8α/LAG3 bispecific antibodies for selective depletion of activated CD8+ T cells</a></strong></p>
+<p><em>mAbs, 2026</em></p>
+<p>DOI: <a href="https://doi.org/10.1080/19420862.2026.2777033">10.1080/19420862.2026.2777033</a></p>
+<p><strong>Question:</strong> Can weakening the CD8α arm of a CD8α×LAG3 bispecific make it deplete LAG3+ CD8 T cells while sparing LAG3− ones?</p>
+<p><strong>Answer:</strong> Yes in vitro and in PBMC-engrafted NSG mice; the parental bispecific was never tested in vivo.</p>
+<p><strong>Three takeaways</strong></p>
+<ol>
+<li>Selectivity is kinetic, not architectural: two arms gave 14.4-fold EC50 separation; off-rate tuning gave &gt;99.3-fold (YF319) and &gt;64.4-fold (YF339) — floors, as the LAG3− curves never reached an EC50 below 100 µg/mL.</li>
+<li>The cost is a ~100-fold binding-potency loss (EC50 0.01 → 1.01 µg/mL), largely absent in effector-dependent depletion (EC50 0.019 µg/mL).</li>
+<li>Developability held across all 27 bsAbs: Tm1 66–67°C, most clones &gt;95% monomer (a subset 90–95%) after 4 weeks at 40°C, cynomolgus cross-reactivity retained. &gt;90% binding retention after storage was shown only for YF311–YF319 (Fig. 4F).</li>
+</ol>
+<hr />
+<p><strong>Not getting the weekly digest?</strong> Monday's episode is the top paper from our literature digest, emailed free every Monday morning. To subscribe, email <a href="mailto:sciencetldrpod@gmail.com?subject=Subscribe">sciencetldrpod@gmail.com</a> with <strong>Subscribe</strong> as the subject — just that one word. Every digest carries a one-click unsubscribe link, and the address is never shared.</p>]]></description>
+      <content:encoded><![CDATA[<p><strong>Monday Immune Engager</strong> — our weekly pick from the latest immune-engager digest.</p>
+<p><strong><a href="https://doi.org/10.1080/19420862.2026.2777033">Generation and optimization of anti-CD8α/LAG3 bispecific antibodies for selective depletion of activated CD8+ T cells</a></strong></p>
+<p><em>mAbs, 2026</em></p>
+<p>DOI: <a href="https://doi.org/10.1080/19420862.2026.2777033">10.1080/19420862.2026.2777033</a></p>
+<p><strong>Question:</strong> Can weakening the CD8α arm of a CD8α×LAG3 bispecific make it deplete LAG3+ CD8 T cells while sparing LAG3− ones?</p>
+<p><strong>Answer:</strong> Yes in vitro and in PBMC-engrafted NSG mice; the parental bispecific was never tested in vivo.</p>
+<p><strong>Three takeaways</strong></p>
+<ol>
+<li>Selectivity is kinetic, not architectural: two arms gave 14.4-fold EC50 separation; off-rate tuning gave &gt;99.3-fold (YF319) and &gt;64.4-fold (YF339) — floors, as the LAG3− curves never reached an EC50 below 100 µg/mL.</li>
+<li>The cost is a ~100-fold binding-potency loss (EC50 0.01 → 1.01 µg/mL), largely absent in effector-dependent depletion (EC50 0.019 µg/mL).</li>
+<li>Developability held across all 27 bsAbs: Tm1 66–67°C, most clones &gt;95% monomer (a subset 90–95%) after 4 weeks at 40°C, cynomolgus cross-reactivity retained. &gt;90% binding retention after storage was shown only for YF311–YF319 (Fig. 4F).</li>
+</ol>
+<hr />
+<p><strong>Not getting the weekly digest?</strong> Monday's episode is the top paper from our literature digest, emailed free every Monday morning. To subscribe, email <a href="mailto:sciencetldrpod@gmail.com?subject=Subscribe">sciencetldrpod@gmail.com</a> with <strong>Subscribe</strong> as the subject — just that one word. Every digest carries a one-click unsubscribe link, and the address is never shared.</p>]]></content:encoded>
+      <link>https://raymondruff.github.io/sciencetldr/#episode-114</link>
+      <enclosure url="https://pub-ac61f5acb73c4c0da8d1d8dee7f7ddb4.r2.dev/episodes/114-generation-and-optimization-of-anti-cd8a-lag3-bispecific.mp3" length="6303966" type="audio/mpeg"/>
+      <guid isPermaLink="false">23505f66-8ea7-4e0c-b1dd-39927a9cfed5</guid>
+      <itunes:duration>525</itunes:duration>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>114</itunes:episode>
+      <podcast:episode>114</podcast:episode>
+      <itunes:explicit>false</itunes:explicit>
+      <pubDate>Mon, 21 Dec 2026 11:16:47 +0000</pubDate>
     </item>
   </channel>
 </rss>
