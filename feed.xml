@@ -7,7 +7,7 @@
     <description><![CDATA[<p>Ten-minute paper summaries for scientists and experts.</p><p>Two episodes a week: Mondays feature the top-scoring paper from a curated weekly digest of T cell engager, bispecific antibody, and protein engineering literature. Fridays cover the top trending paper on PubMed — any field, whatever's catching the research community's attention that week.</p><p>Hosted by Raymond Ruff, a protein scientist working in translational immunotherapeutics. Audio is generated with NotebookLM; the host prompt aims for measured scientific skepticism rather than hype.</p><p>Feedback and paper suggestions: <a href="mailto:sciencetldrpod@gmail.com">sciencetldrpod@gmail.com</a></p>]]></description>
     <language>en</language>
     <copyright>Raymond Ruff 2023</copyright>
-    <lastBuildDate>Mon, 21 Dec 2026 11:16:47 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 25 Dec 2026 11:17:56 +0000</lastBuildDate>
     <generator>sciencetldr/feed_builder.py</generator>
     <itunes:author>Raymond Ruff</itunes:author>
     <itunes:type>episodic</itunes:type>
@@ -3218,6 +3218,47 @@
       <podcast:episode>114</podcast:episode>
       <itunes:explicit>false</itunes:explicit>
       <pubDate>Mon, 21 Dec 2026 11:16:47 +0000</pubDate>
+    </item>
+    <item>
+      <title><![CDATA[Episode 115: Trending — Dermal Glucose Sensing Has a Shorter Time Lag Relative to Blood Glucose: Implications for Hypoglycemia Detection and Time in Range]]></title>
+      <itunes:title><![CDATA[Trending — Dermal Glucose Sensing Has a Shorter Time Lag Relative to Blood Glucose: Implications for Hypoglycemia Detection and Time in Range]]></itunes:title>
+      <description><![CDATA[<p><strong>Top Trending Friday</strong> — our weekly pick of the most-discussed paper on PubMed this week.</p>
+<p><strong><a href="https://doi.org/10.1177/19322968251389630">Dermal Glucose Sensing Has a Shorter Time Lag Relative to Blood Glucose: Implications for Hypoglycemia Detection and Time in Range</a></strong></p>
+<p><em>Journal of Diabetes Science and Technology, 2025</em></p>
+<p>DOI: <a href="https://doi.org/10.1177/19322968251389630">10.1177/19322968251389630</a></p>
+<p><strong>Question:</strong> Does a glucose sensor placed in the dermis track blood glucose with less lag than subcutaneous commercial CGMs?</p>
+<p><strong>Answer:</strong> In 55 people with type 1 diabetes, 93% of prototype sensors had a lag (tau) of 0–2 min. Comparators were real-time products with predictive algorithms; the prototype's accuracy was not reported.</p>
+<p><strong>Three takeaways</strong></p>
+<ol>
+<li>In 55 people, 93% of dermal sensors showed 0–2 min lag, consistent with the dermis's dense capillaries and lack of fat.</li>
+<li>A retrospectively processed prototype was compared with real-time Libre 3 and G7 output, so it supports fast dermal fluid, not a better device.</li>
+<li>Time-in-range effects (86% falling to 71% as tau rose from 0 to 8 min, one virtual adult) come from a simulator varying only lag; the lower-target result is one virtual child.</li>
+</ol>
+<hr />
+<p><strong>Not getting the weekly digest?</strong> Monday's episode is the top paper from our literature digest, emailed free every Monday morning. To subscribe, email <a href="mailto:sciencetldrpod@gmail.com?subject=Subscribe">sciencetldrpod@gmail.com</a> with <strong>Subscribe</strong> as the subject — just that one word. Every digest carries a one-click unsubscribe link, and the address is never shared.</p>]]></description>
+      <content:encoded><![CDATA[<p><strong>Top Trending Friday</strong> — our weekly pick of the most-discussed paper on PubMed this week.</p>
+<p><strong><a href="https://doi.org/10.1177/19322968251389630">Dermal Glucose Sensing Has a Shorter Time Lag Relative to Blood Glucose: Implications for Hypoglycemia Detection and Time in Range</a></strong></p>
+<p><em>Journal of Diabetes Science and Technology, 2025</em></p>
+<p>DOI: <a href="https://doi.org/10.1177/19322968251389630">10.1177/19322968251389630</a></p>
+<p><strong>Question:</strong> Does a glucose sensor placed in the dermis track blood glucose with less lag than subcutaneous commercial CGMs?</p>
+<p><strong>Answer:</strong> In 55 people with type 1 diabetes, 93% of prototype sensors had a lag (tau) of 0–2 min. Comparators were real-time products with predictive algorithms; the prototype's accuracy was not reported.</p>
+<p><strong>Three takeaways</strong></p>
+<ol>
+<li>In 55 people, 93% of dermal sensors showed 0–2 min lag, consistent with the dermis's dense capillaries and lack of fat.</li>
+<li>A retrospectively processed prototype was compared with real-time Libre 3 and G7 output, so it supports fast dermal fluid, not a better device.</li>
+<li>Time-in-range effects (86% falling to 71% as tau rose from 0 to 8 min, one virtual adult) come from a simulator varying only lag; the lower-target result is one virtual child.</li>
+</ol>
+<hr />
+<p><strong>Not getting the weekly digest?</strong> Monday's episode is the top paper from our literature digest, emailed free every Monday morning. To subscribe, email <a href="mailto:sciencetldrpod@gmail.com?subject=Subscribe">sciencetldrpod@gmail.com</a> with <strong>Subscribe</strong> as the subject — just that one word. Every digest carries a one-click unsubscribe link, and the address is never shared.</p>]]></content:encoded>
+      <link>https://raymondruff.github.io/sciencetldr/#episode-115</link>
+      <enclosure url="https://pub-ac61f5acb73c4c0da8d1d8dee7f7ddb4.r2.dev/episodes/115-dermal-glucose-sensing-has-a-shorter-time-lag-relative-to.mp3" length="6195608" type="audio/mpeg"/>
+      <guid isPermaLink="false">d74190fd-11bc-48fc-bc21-34bf880b03c6</guid>
+      <itunes:duration>516</itunes:duration>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>115</itunes:episode>
+      <podcast:episode>115</podcast:episode>
+      <itunes:explicit>false</itunes:explicit>
+      <pubDate>Fri, 25 Dec 2026 11:17:56 +0000</pubDate>
     </item>
   </channel>
 </rss>
