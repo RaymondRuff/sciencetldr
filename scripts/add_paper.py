@@ -59,8 +59,12 @@ LABEL_REQUESTED = "pdf-requested"
 # writes one script a day — so an easy way in is also an easy way to spend the
 # week's plan capacity. Past this the request is refused and says so.
 OUTSTANDING_CAP = 4
-# Only the first pages carry the DOI; reading a whole paper to find it is waste.
+# Most papers print their DOI on the first pages. Science Advances prints it only
+# in the end matter, so the last pages are read when nothing else names one.
 DOI_SEARCH_PAGES = 3
+DOI_LAST_PAGES = 2
+# Those pages can hold a reference list too; each candidate is a Crossref call.
+DOI_LAST_CANDIDATES = 25
 
 
 class Refused(Exception):
@@ -148,15 +152,87 @@ def _front_matter(data: bytes) -> tuple[str, str]:
         return "", ""
 
 
-def dois_from_pdf(path: Path) -> list[str]:
-    """Every DOI printed on a paper's first pages, in the order they appear."""
+def _read_pdf(path: Path) -> bytes:
     try:
-        data = Path(path).read_bytes()
+        return Path(path).read_bytes()
     except OSError as exc:
         print(f"[add] could not open the PDF ({exc})")
+        return b""
+
+
+def _metadata_dois(data: bytes) -> list[str]:
+    """Every distinct DOI in the PDF's embedded metadata (info fields and XMP)."""
+    try:
+        import io
+
+        from pypdf import PdfReader
+
+        reader = PdfReader(io.BytesIO(data))
+        parts = [str(value) for value in (reader.metadata or {}).values()]
+        xmp = reader.root_object.get("/Metadata")
+        if xmp is not None:
+            parts.append(xmp.get_object().get_data().decode("utf-8", "replace"))
+        return pdf_mailbox.dois_in("\n".join(parts))
+    except Exception as exc:  # noqa: BLE001 - metadata is a bonus, never a requirement
+        print(f"[add] could not read the PDF's metadata ({exc})")
         return []
+
+
+def dois_from_pdf(path: Path) -> list[str]:
+    """The DOI in the PDF's metadata, else every DOI printed on its first pages.
+
+    Publishers embed the paper's own DOI, so a single one there is the answer.
+    Several are ambiguous, and the printed pages decide instead.
+    """
+    data = _read_pdf(path)
+    if not data:
+        return []
+    embedded = _metadata_dois(data)
+    if len(embedded) == 1:
+        return embedded
     return pdf_mailbox.dois_in(_front_matter(data)[1])
 
+
+def _squash(text: str) -> str:
+    """Letters and digits only, so line breaks and hyphenation cannot matter."""
+    return re.sub(r"[\W_]+", "", text).casefold()
+
+
+def doi_from_last_pages(path: Path) -> tuple[str | None, list[str]]:
+    """(the paper's own DOI, every DOI seen) from the PDF's last pages.
+
+    These pages also carry dataset and reference DOIs, so even a lone one
+    proves nothing. A DOI counts only if its Crossref title is printed on the
+    paper's front pages or recorded as the PDF's title.
+    """
+    data = _read_pdf(path)
+    if not data:
+        return None, []
+    try:
+        import io
+
+        from pypdf import PdfReader
+
+        pages = PdfReader(io.BytesIO(data)).pages
+        seen = pdf_mailbox.dois_in(
+            "\n".join(page.extract_text() or "" for page in pages[-DOI_LAST_PAGES:])
+        )
+    except Exception as exc:  # noqa: BLE001 - an unreadable PDF just yields nothing
+        print(f"[add] could not read the PDF's last pages ({exc})")
+        return None, []
+
+    front = _squash(" ".join(_front_matter(data)))
+    # Last first: a publisher's end matter comes after the references.
+    for doi in list(reversed(seen))[:DOI_LAST_CANDIDATES]:
+        try:
+            meta = crossref_lookup.crossref_metadata(doi) or {}
+        except Exception as exc:  # noqa: BLE001 - unverified is not a match
+            print(f"[add] Crossref lookup failed for {doi} ({exc})")
+            continue
+        title = _squash(meta.get("title") or "")
+        if len(title) >= 15 and title in front:
+            return doi, seen
+    return None, seen
 
 
 def plausible_title(line: str) -> bool:
@@ -415,6 +491,9 @@ def from_email(request: dict) -> Queued:
         )
     from_pdf = dois_from_pdf(pdf) if (pdf and not dois) else []
     doi = dois[0] if dois else (from_pdf[0] if len(from_pdf) == 1 else None)
+    unmatched: list[str] = []
+    if pdf and not dois and not from_pdf:
+        doi, unmatched = doi_from_last_pages(pdf)
     if doi:
         return add(doi, note=note, pdf=pdf, email_request=False)
 
@@ -435,7 +514,13 @@ def from_email(request: dict) -> Queued:
                 + ", ".join(from_pdf[:4]) + "), so I could not tell which is the "
                 "paper's own. Put the right one in the email and I will use that."
             )
-        where = " or on the first pages of the attached PDF" if pdf else ""
+        if unmatched:
+            raise Refused(
+                "the attached PDF's last pages carry DOIs ("
+                + ", ".join(unmatched[:4]) + "), but I could not match one to the "
+                "paper's title. Put the right one in the email and I will use that."
+            )
+        where = " or in the attached PDF" if pdf else ""
         raise Refused(
             f"I could not find a DOI in the email{where}. Send the DOI — or, for a "
             "paper that has none, a link to it and a line starting 'Title:'."

@@ -292,6 +292,91 @@ class FromEmailTests(unittest.TestCase):
         self.assertEqual(self.added[0][0], DOI)
 
 
+class PdfDoiTests(unittest.TestCase):
+    """Where a PDF's own DOI is looked for.
+
+    On 2026-12-26 a Science Advances paper was refused: its DOI is in the
+    metadata and on the last two pages, never on the first three.
+    """
+
+    OWN = "10.1126/sciadv.aej8798"
+    DATA = "10.5281/zenodo.23665565"
+    TITLE = "Postpartum exercise enriches breast milk with small extracellular vesicles"
+
+    def pdf(self, pages, xmp=""):
+        import io
+        import tempfile
+
+        from pypdf import PdfReader, PdfWriter
+        from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
+
+        writer = PdfWriter()
+        font = DictionaryObject({
+            NameObject("/Type"): NameObject("/Font"),
+            NameObject("/Subtype"): NameObject("/Type1"),
+            NameObject("/BaseFont"): NameObject("/Helvetica"),
+        })
+        for text in pages:
+            page = writer.add_blank_page(600, 800)
+            stream = DecodedStreamObject()
+            lines = " ".join(f"({line}) Tj 0 -20 Td" for line in text.split("\n"))
+            stream.set_data(f"BT /F1 9 Tf 20 700 Td {lines} ET".encode())
+            page[NameObject("/Contents")] = writer._add_object(stream)
+            page[NameObject("/Resources")] = DictionaryObject({
+                NameObject("/Font"): DictionaryObject({NameObject("/F1"): font})})
+        if xmp:
+            meta = DecodedStreamObject()
+            meta.set_data(xmp.encode())
+            writer._root_object[NameObject("/Metadata")] = writer._add_object(meta)
+        out = io.BytesIO()
+        writer.write(out)
+        self.assertEqual(len(PdfReader(out).pages), len(pages))
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        path = Path(tmp.name) / "paper.pdf"
+        path.write_bytes(out.getvalue())
+        return path
+
+    def paper(self, last, **kw):
+        front = self.TITLE.replace("extracellular", "extracellu-\nlar")
+        return self.pdf([front, "b", "c", "d", "e", last], **kw)
+
+    def crossref(self, titles):
+        patch = mock.patch.object(add_paper.crossref_lookup, "crossref_metadata",
+                                  side_effect=lambda doi: {"title": titles.get(doi, "")})
+        self.addCleanup(patch.stop)
+        return patch.start()
+
+    def queue(self, path):
+        with mock.patch.object(add_paper, "add") as add:
+            add_paper.from_email({"dois": [], "pdf": str(path)})
+        return add.call_args.args[0]
+
+    def test_the_embedded_doi_is_used(self):
+        path = self.paper("x", xmp=f"<prism:doi>{self.OWN}</prism:doi><id>doi:{self.OWN}</id>")
+        self.assertEqual(add_paper.dois_from_pdf(path), [self.OWN])
+
+    def test_several_embedded_dois_leave_it_to_the_pages(self):
+        path = self.pdf([f"doi {self.OWN}"], xmp=f"<a>{self.OWN}</a><b>{self.DATA}</b>")
+        self.assertEqual(add_paper.dois_from_pdf(path), [self.OWN])
+
+    def test_the_last_pages_are_matched_on_title(self):
+        self.crossref({self.OWN: self.TITLE, self.DATA: "Some deposited data files"})
+        self.assertEqual(self.queue(self.paper(f"{self.DATA}\n{self.OWN}")), self.OWN)
+
+    def test_a_lone_unmatched_doi_is_not_taken_for_the_papers_own(self):
+        self.crossref({self.DATA: "Some deposited data files"})
+        with self.assertRaises(add_paper.Refused) as caught:
+            self.queue(self.paper(self.DATA))
+        self.assertIn(self.DATA, str(caught.exception))
+
+    def test_the_last_pages_are_not_read_when_the_first_name_a_doi(self):
+        lookup = self.crossref({})
+        path = self.pdf([f"doi {self.OWN}", "b", "c", "d", self.DATA])
+        self.assertEqual(self.queue(path), self.OWN)
+        lookup.assert_not_called()
+
+
 class WhitePaperTests(unittest.TestCase):
     """A paper with no DOI is identified by where it was published."""
 
