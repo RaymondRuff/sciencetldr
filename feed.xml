@@ -7,7 +7,7 @@
     <description><![CDATA[<p>Ten-minute paper summaries for scientists and experts.</p><p>Two episodes a week: Mondays feature the top-scoring paper from a curated weekly digest of T cell engager, bispecific antibody, and protein engineering literature. Fridays cover the top trending paper on PubMed — any field, whatever's catching the research community's attention that week.</p><p>Hosted by Raymond Ruff, a protein scientist working in translational immunotherapeutics. Audio is generated with NotebookLM; the host prompt aims for measured scientific skepticism rather than hype.</p><p>Feedback and paper suggestions: <a href="mailto:sciencetldrpod@gmail.com">sciencetldrpod@gmail.com</a></p>]]></description>
     <language>en</language>
     <copyright>Raymond Ruff 2023</copyright>
-    <lastBuildDate>Fri, 25 Dec 2026 11:17:56 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 28 Dec 2026 11:13:08 +0000</lastBuildDate>
     <generator>sciencetldr/feed_builder.py</generator>
     <itunes:author>Raymond Ruff</itunes:author>
     <itunes:type>episodic</itunes:type>
@@ -3259,6 +3259,47 @@
       <podcast:episode>115</podcast:episode>
       <itunes:explicit>false</itunes:explicit>
       <pubDate>Fri, 25 Dec 2026 11:17:56 +0000</pubDate>
+    </item>
+    <item>
+      <title><![CDATA[Episode 116: Exhaustion-proof TCR-T cells for solid tumors through recalibration of TCR signaling]]></title>
+      <itunes:title><![CDATA[Exhaustion-proof TCR-T cells for solid tumors through recalibration of TCR signaling]]></itunes:title>
+      <description><![CDATA[<p><strong>Monday Immune Engager</strong> — our weekly pick from the latest immune-engager digest.</p>
+<p><strong><a href="https://doi.org/10.1016/j.cell.2026.11.036">Exhaustion-proof TCR-T cells for solid tumors through recalibration of TCR signaling</a></strong></p>
+<p><em>Cell, 2027</em></p>
+<p>DOI: <a href="https://doi.org/10.1016/j.cell.2026.11.036">10.1016/j.cell.2026.11.036</a></p>
+<p><strong>Question:</strong> Can T cell exhaustion in TCR-T therapy be tuned at the receptor's own signalling module rather than through antigen recognition?</p>
+<p><strong>Answer:</strong> In a pooled in vivo screen of 23 CD3ζ variants, inactivating only the distal ITAM sustained proliferation and killing under chronic antigen with fewer exhaustion markers. All efficacy data are human cells in immunodeficient mice.</p>
+<p><strong>Three takeaways</strong></p>
+<ol>
+<li>ITAM M3 ranked first in 3 of 4 independent in vivo screens of 23 CD3ζ signalling variants.</li>
+<li>The gain is durability, not potency: fresh ITAM M3 cells kill like wild-type, and sorted TSCM cells still favour ITAM M3, so it is not only product composition.</li>
+<li>A window bounded at both ends: inactivating all 3 CD3ζ ITAMs loses killing and proliferation; blocking CD3ζ ubiquitination raises signalling and worsens exhaustion.</li>
+</ol>
+<hr />
+<p><strong>Not getting the weekly digest?</strong> Monday's episode is the top paper from our literature digest, emailed free every Monday morning. To subscribe, email <a href="mailto:sciencetldrpod@gmail.com?subject=Subscribe">sciencetldrpod@gmail.com</a> with <strong>Subscribe</strong> as the subject — just that one word. Every digest carries a one-click unsubscribe link, and the address is never shared.</p>]]></description>
+      <content:encoded><![CDATA[<p><strong>Monday Immune Engager</strong> — our weekly pick from the latest immune-engager digest.</p>
+<p><strong><a href="https://doi.org/10.1016/j.cell.2026.11.036">Exhaustion-proof TCR-T cells for solid tumors through recalibration of TCR signaling</a></strong></p>
+<p><em>Cell, 2027</em></p>
+<p>DOI: <a href="https://doi.org/10.1016/j.cell.2026.11.036">10.1016/j.cell.2026.11.036</a></p>
+<p><strong>Question:</strong> Can T cell exhaustion in TCR-T therapy be tuned at the receptor's own signalling module rather than through antigen recognition?</p>
+<p><strong>Answer:</strong> In a pooled in vivo screen of 23 CD3ζ variants, inactivating only the distal ITAM sustained proliferation and killing under chronic antigen with fewer exhaustion markers. All efficacy data are human cells in immunodeficient mice.</p>
+<p><strong>Three takeaways</strong></p>
+<ol>
+<li>ITAM M3 ranked first in 3 of 4 independent in vivo screens of 23 CD3ζ signalling variants.</li>
+<li>The gain is durability, not potency: fresh ITAM M3 cells kill like wild-type, and sorted TSCM cells still favour ITAM M3, so it is not only product composition.</li>
+<li>A window bounded at both ends: inactivating all 3 CD3ζ ITAMs loses killing and proliferation; blocking CD3ζ ubiquitination raises signalling and worsens exhaustion.</li>
+</ol>
+<hr />
+<p><strong>Not getting the weekly digest?</strong> Monday's episode is the top paper from our literature digest, emailed free every Monday morning. To subscribe, email <a href="mailto:sciencetldrpod@gmail.com?subject=Subscribe">sciencetldrpod@gmail.com</a> with <strong>Subscribe</strong> as the subject — just that one word. Every digest carries a one-click unsubscribe link, and the address is never shared.</p>]]></content:encoded>
+      <link>https://raymondruff.github.io/sciencetldr/#episode-116</link>
+      <enclosure url="https://pub-ac61f5acb73c4c0da8d1d8dee7f7ddb4.r2.dev/episodes/116-exhaustion-proof-tcr-t-cells-for-solid-tumors-through.mp3" length="5728029" type="audio/mpeg"/>
+      <guid isPermaLink="false">833d4e03-27fe-432e-8daa-3744fcb98a29</guid>
+      <itunes:duration>477</itunes:duration>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>116</itunes:episode>
+      <podcast:episode>116</podcast:episode>
+      <itunes:explicit>false</itunes:explicit>
+      <pubDate>Mon, 28 Dec 2026 11:13:08 +0000</pubDate>
     </item>
   </channel>
 </rss>

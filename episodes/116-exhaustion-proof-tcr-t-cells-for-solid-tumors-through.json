@@ -1,0 +1,60 @@
+{
+  "guid": "833d4e03-27fe-432e-8daa-3744fcb98a29",
+  "title": "Episode 116: Exhaustion-proof TCR-T cells for solid tumors through recalibration of TCR signaling",
+  "itunes_title": "Exhaustion-proof TCR-T cells for solid tumors through recalibration of TCR signaling",
+  "description": "**Monday Immune Engager** — our weekly pick from the latest immune-engager digest.\n\n**[Exhaustion-proof TCR-T cells for solid tumors through recalibration of TCR signaling](https://doi.org/10.1016/j.cell.2026.11.036)**\n\n*Cell, 2027*\n\nDOI: [10.1016/j.cell.2026.11.036](https://doi.org/10.1016/j.cell.2026.11.036)\n\n**Question:** Can T cell exhaustion in TCR-T therapy be tuned at the receptor's own signalling module rather than through antigen recognition?\n\n**Answer:** In a pooled in vivo screen of 23 CD3ζ variants, inactivating only the distal ITAM sustained proliferation and killing under chronic antigen with fewer exhaustion markers. All efficacy data are human cells in immunodeficient mice.\n\n**Three takeaways**\n\n1. ITAM M3 ranked first in 3 of 4 independent in vivo screens of 23 CD3ζ signalling variants.\n2. The gain is durability, not potency: fresh ITAM M3 cells kill like wild-type, and sorted TSCM cells still favour ITAM M3, so it is not only product composition.\n3. A window bounded at both ends: inactivating all 3 CD3ζ ITAMs loses killing and proliferation; blocking CD3ζ ubiquitination raises signalling and worsens exhaustion.\n\n---\n\n**Not getting the weekly digest?** Monday's episode is the top paper from our literature digest, emailed free every Monday morning. To subscribe, email [sciencetldrpod@gmail.com](mailto:sciencetldrpod@gmail.com?subject=Subscribe) with **Subscribe** as the subject — just that one word. Every digest carries a one-click unsubscribe link, and the address is never shared.",
+  "pub_date": "Mon, 28 Dec 2026 11:13:08 +0000",
+  "duration_seconds": 477,
+  "episode_number": 116,
+  "episode_type": "full",
+  "explicit": "false",
+  "enclosure_filename": "116-exhaustion-proof-tcr-t-cells-for-solid-tumors-through.mp3",
+  "enclosure_length_bytes": 5728029,
+  "source_metadata": {
+    "title": "Exhaustion-proof TCR-T cells for solid tumors through recalibration of TCR signaling",
+    "doi": "10.1016/j.cell.2026.11.036",
+    "dice_score": 5,
+    "pdf_url": null,
+    "source": "monday-digest",
+    "digest_excerpt": "## Top Papers\n\n### 1. Exhaustion-proof TCR-T cells for solid tumors through recalibration of TCR signaling\n\nWang K, Li G, Huang W, Wang J, Liu B, Liu C, et al.\n\n*Cell*\n\n[10.1016/j.cell.2026.11.036](https://doi.org/10.1016/j.cell.2026.11.036)\n\nEngineered CD3ζ signalling chain — ITAM, basic-rich sequence and ubiquitination-site variants in a TCR-T context.\n\nThe CD3ζ chain is the piece of machinery every engager ultimately pulls on, and this is the most systematic dissection of it yet: ITAMs, basic-rich sequences and ubiquitination sites were varied combinatorially and screened in vivo in primary TCR-T cells, which is a far harsher filter than the reporter lines usually used for this. The winner, ITAM M3, inactivates only the distal ITAM, and the result is not a potency gain but a changed trade-off — proliferation and cytotoxicity sustained under chronic antigen, with exhaustion phenotypes blunted across several solid-tumour models. The reading for engager designers is that effector-versus-exhaustion balance is tunable at the receptor's own signalling module rather than only through affinity, valency or dosing schedule, and that partial, not complete, signal attenuation is where the optimum sits.\n\nDICE score: 5 — In vivo combinatorial screening of CD3ζ signalling modules establishes receptor-level signal recalibration, rather than affinity or dosing, as a general lever on exhaustion resistance.\n\nShanghaiTech, Changping Laboratory and Peking University Cancer Hospital; clinically oriented, with Afami-cel cited as the benchmark.",
+    "pdf_deadline": "2026-12-28T05:00:00Z",
+    "runner_up": null,
+    "stand_ins": [
+      {
+        "title": "2. An infrared-controlled T cell-engaging nanorobot targets nucleolin for mechanically controlled immunotherapy in solid tumors",
+        "doi": "10.1038/s43018-026-01288-y",
+        "dice": 4,
+        "raw": "### 2. An infrared-controlled T cell-engaging nanorobot targets nucleolin for mechanically controlled immunotherapy in solid tumors\n\nZhang Y, Cui T, Zhao H, Ren J, Qu X\n\n*Nature Cancer*\n\n[10.1038/s43018-026-01288-y](https://doi.org/10.1038/s43018-026-01288-y)\n\nNucleolin × CD3 aptamer-functionalised Janus Au-Cu₂O nanoparticle — a light-driven, motile engager rather than a soluble protein.\n\nThis replaces the protein scaffold entirely: two aptamers on a Janus particle supply the bridging specificity, and near-infrared illumination supplies both locomotion and mechanical load. Self-thermophoretic motion addresses the penetration problem that limits engagers in solid tumours, and the remotely applied force on the TCR-CD3 complex generates co-stimulatory-like signalling through mechanosensitive ion conduction — a second signal obtained from physics rather than from a third binding arm. The caveats are the usual ones for aptamer-nanoparticle hybrids, namely nucleolin's imperfect tumour restriction and the limited depth of near-infrared light, but the mechanical-co-stimulation idea transfers directly to protein formats: if force can substitute for a 4-1BB or CD28 arm, hinge rigidity and valency geometry become the levers.\n\nDICE score: 4 — First motile, externally gated T cell engager, and it extracts co-stimulation from applied mechanical force instead of an additional binding domain.\n\nChangchun Institute of Applied Chemistry, Chinese Academy of Sciences (Qu lab)."
+      }
+    ],
+    "authors": [
+      "Kun Wang",
+      "Guangfei Li",
+      "Wen Huang",
+      "Jinjiao Wang",
+      "Baichuan Liu",
+      "Chang Liu",
+      "Shisheng Huang",
+      "Yuwei Huang",
+      "Yong Jiang",
+      "Jingwei Jiang",
+      "Shizhen Qiu",
+      "Anran Dai",
+      "Qinying Zhong",
+      "Li Li",
+      "Lijie Wang",
+      "Zhichao Tan",
+      "Jiayong Liu",
+      "Xingxu Huang",
+      "Gaofeng Fan",
+      "Chenqi Xu",
+      "Jian Chen",
+      "Changsong Qi",
+      "Haopeng Wang"
+    ],
+    "journal": "Cell",
+    "abstract": "T cell receptor-engineered T cell (TCR-T) therapy holds great promise for treating solid tumors, highlighted by the FDA-approved Afami-cel, but its clinical efficacy remains hindered by T cell exhaustion driven by chronic antigen stimulation within the tumor microenvironment. Here, we present a strategy to optimize T cell antigen receptor (TCR) signaling by systematically engineering the diverse signaling modules of the CD3ζ chain, including immunoreceptor tyrosine-based activation motifs (ITAMs), basic-rich sequences (BRSs), and ubiquitination sites. Through in vivo high-throughput screening of primary TCR-T cells, we identified a CD3ζ variant with inactivation of the distal ITAM (ITAM M3) that achieves an optimal balance between effector function and exhaustion resistance. Under chronic antigen stimulation, ITAM M3 TCR-T cells exhibited enhanced proliferation, sustained cytotoxicity, and reduced exhaustion phenotypes. In multiple solid tumor models, ITAM M3 conferred superior antitumor efficacy compared with conventional TCR-T cells. Together, our findings establish a broadly applicable approach to enhance TCR-T cell functionality for improving TCR-T therapy across diverse solid tumor indications.",
+    "source_url": "https://doi.org/10.1016/j.cell.2026.11.036"
+  },
+  "source_issue": 201
+}
