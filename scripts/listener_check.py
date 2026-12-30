@@ -16,7 +16,10 @@ rather than the workflows that are supposed to produce them:
            whatever the reason. It stays failing until an episode appears.
   clock    The Cloudflare clock has started something in the last 45 minutes,
            once it has ever started anything. GitHub's own schedule is the
-           backstop that runs this check when the clock is down.
+           backstop that runs this check when the clock is down. A run the
+           clock started is its own proof. Otherwise a list that looks old is
+           asked for again: on 2026-12-30 GitHub kept serving a day-old one,
+           and seven checks called a working clock stopped.
   token    The clock's GitHub token is not about to expire. The clock passes
            its expiry in; an expired token is the one failure that stops the
            clock outright.
@@ -57,6 +60,8 @@ FEED_GRACE = timedelta(minutes=45)
 # episode should be out. They publish around 11:25.
 CADENCE = {0: 18, 4: 18}
 CLOCK_SILENCE = timedelta(minutes=45)
+# Waits before asking GitHub again when its run list says the clock stopped.
+CLOCK_RECHECKS = (10, 20, 40)
 TOKEN_WARNING = timedelta(days=14)
 TRIES = 3
 BACKOFF = 5.0
@@ -236,10 +241,47 @@ def check_token(expires: str, now: datetime) -> Result | None:
     ))
 
 
-def github_runs(repo: str, token: str, get: Callable = requests.get) -> list[dict]:
+def slot_result(slot: str, now: datetime) -> Result | None:
+    """A pass if the clock started this very run, else None.
+
+    The slot has to be recent: re-running an old run by hand keeps its inputs,
+    and says nothing about the clock today.
+    """
+    try:
+        started = datetime.strptime(slot.strip(), "%Y-%m-%dT%H:%MZ").replace(tzinfo=timezone.utc)
+    except ValueError:
+        return None
+    if abs(now - started) > CLOCK_SILENCE:
+        return None
+    return Result("clock", detail=f"started this run, for its {started:%H:%M} UTC slot")
+
+
+def clock_result(repo: str, token: str, now: datetime, slot: str = "",
+                 get: Callable = requests.get) -> Result:
+    """Whether the clock is running, not taking one old-looking list's word."""
+    own = slot_result(slot, now)
+    if own:
+        return own
+    result = check_clock(github_runs(repo, token, get=get), now)
+    for wait in CLOCK_RECHECKS:
+        if not result.problem:
+            break
+        _sleep(wait)
+        # A different question, so not the same cached answer.
+        recent = github_runs(repo, token, get=get, since=now - CLOCK_SILENCE)
+        if any(CLOCK_MARK in (r.get("display_title") or "") for r in recent):
+            result = check_clock(recent, now)
+    return result
+
+
+def github_runs(repo: str, token: str, get: Callable = requests.get,
+                since: datetime | None = None) -> list[dict]:
+    params = {"event": "workflow_dispatch", "per_page": 100}
+    if since:
+        params["created"] = f">={since:%Y-%m-%dT%H:%M:%SZ}"
     resp = _with_retries(lambda: get(
         f"https://api.github.com/repos/{repo}/actions/runs",
-        params={"event": "workflow_dispatch", "per_page": 100},
+        params=params,
         headers={
             "Authorization": f"Bearer {token}",
             "Accept": "application/vnd.github+json",
@@ -253,7 +295,7 @@ def github_runs(repo: str, token: str, get: Callable = requests.get) -> list[dic
 
 
 def run_checks(*, now: datetime, feed_url: str, repo: str, token: str, token_expires: str,
-               episodes_dir: Path = EPISODES, get: Callable = requests.get) -> list[Result]:
+               slot: str = "", episodes_dir: Path = EPISODES, get: Callable = requests.get) -> list[Result]:
     results: list[Result] = []
     main = newest_on_main(episodes_dir)
     try:
@@ -271,7 +313,7 @@ def run_checks(*, now: datetime, feed_url: str, repo: str, token: str, token_exp
             results.append(Result("audio", problem="the live feed has no episodes"))
     results.append(check_cadence(_when(main["pub_date"]), now))
     try:
-        results.append(check_clock(github_runs(repo, token, get=get), now))
+        results.append(clock_result(repo, token, now, slot=slot, get=get))
     except (requests.RequestException, KeyError, ValueError) as exc:
         # Our own plumbing, not something a listener meets: said, not alerted.
         results.append(Result("clock", detail=f"could not ask GitHub ({exc})"))
@@ -297,6 +339,7 @@ def main() -> int:
         repo=os.environ.get("GITHUB_REPOSITORY", "RaymondRuff/sciencetldr"),
         token=os.environ.get("GH_TOKEN", ""),
         token_expires=os.environ.get("TOKEN_EXPIRES", ""),
+        slot=os.environ.get("CLOCK_SLOT", ""),
     )
     for r in results:
         print(f"[listener] {r.name}: {r.problem or r.detail}")
