@@ -52,4 +52,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TOKEN_EXPIRES: ${{ inputs.token_expires }}
+          CLOCK_SLOT: ${{ inputs.slot }}
         run: uv run python scripts/listener_check.py

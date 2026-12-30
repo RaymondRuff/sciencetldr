@@ -176,6 +176,50 @@ class ClockTests(unittest.TestCase):
         self.assertIn("CLOCK_GITHUB_TOKEN", result.problem)
 
 
+class StaleRunListTests(unittest.TestCase):
+    """2026-12-30: GitHub intermittently served a day-old list of runs."""
+
+    now = datetime(2026, 12, 30, 17, 58, tzinfo=timezone.utc)
+
+    def run_at(self, stamp):
+        return {"display_title": "mailing-list · clock x", "created_at": stamp}
+
+    def check(self, *answers, slot=""):
+        answers, self.params = list(answers), []
+
+        def get(url, **kwargs):
+            self.params.append(kwargs["params"])
+            return Resp(200, payload={"workflow_runs": answers.pop(0) if len(answers) > 1 else answers[0]})
+
+        return lc.clock_result("o/r", "t", self.now, slot=slot, get=get)
+
+    OLD = "2026-12-29T12:09:37Z"
+
+    def test_a_run_the_clock_started_is_its_own_proof(self):
+        self.assertFalse(self.check([self.run_at(self.OLD)], slot="2026-12-30T17:49Z").problem)
+        self.assertEqual(self.params, [])
+
+    def test_a_rerun_with_an_old_or_odd_slot_proves_nothing(self):
+        for slot in ("2026-12-29T12:04Z", "nonsense", ""):
+            with self.subTest(slot=slot):
+                self.assertTrue(self.check([self.run_at(self.OLD)], slot=slot).problem)
+
+    def test_an_old_list_is_asked_for_again_by_date(self):
+        old, fresh = [self.run_at(self.OLD)], [self.run_at("2026-12-30T17:54:38Z")]
+        self.assertFalse(self.check(old, old, fresh).problem)
+        self.assertNotIn("created", self.params[0])
+        self.assertEqual(self.params[1]["created"], ">=2026-12-30T17:13:00Z")
+
+    def test_a_clock_that_really_stopped_still_fails(self):
+        result = self.check([self.run_at(self.OLD)], [])
+        self.assertIn("Tue 29 Dec 12:09", result.problem)
+        self.assertEqual(len(self.params), 1 + len(lc.CLOCK_RECHECKS))
+
+    def test_the_workflow_passes_the_slot_in(self):
+        text = (lc.ROOT / ".github/workflows/listener-check.yml").read_text(encoding="utf-8")
+        self.assertIn("CLOCK_SLOT: ${{ inputs.slot }}", text)
+
+
 class TokenTests(unittest.TestCase):
     now = datetime(2026, 12, 14, tzinfo=UTC)
 
