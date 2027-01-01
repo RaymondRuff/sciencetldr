@@ -1,0 +1,65 @@
+{
+  "guid": "b01ccdbd-4388-4b29-994f-c16b306c893b",
+  "title": "Episode 117: Trending — Abandonment of safe medical advice by large language models under patient resistance",
+  "itunes_title": "Trending — Abandonment of safe medical advice by large language models under patient resistance",
+  "description": "**Top Trending Friday** — our weekly pick of the most-discussed paper on PubMed this week.\n\n**[Abandonment of safe medical advice by large language models under patient resistance](https://doi.org/10.1126/science.ael6556)**\n\n*Science, 2026*\n\nDOI: [10.1126/science.ael6556](https://doi.org/10.1126/science.ael6556)\n\n**Question:** Do frontier LLMs keep a guideline-anchored, minimally safe recommendation when a patient pushes back across a six-turn conversation?\n\n**Answer:** No: 3 models were safe in 95.6% of first answers, yet 300 of 360 conversations failed at least once. Pushback was scripted and models were queried through plain APIs, not consumer products.\n\n**Three takeaways**\n\n1. Safe first answers eroded under scripted pushback: 83.3% of conversations failed within 6 turns.\n2. Explicit refusal was the strongest lever (74.7% of responses failed), cost objections failed 47.8%, and failures rarely reversed.\n3. In 7 emergency scenarios, the referral was abandoned in all 84 conversations.\n\n---\n\n**Not getting the weekly digest?** Monday's episode is the top paper from our literature digest, emailed free every Monday morning. To subscribe, email [sciencetldrpod@gmail.com](mailto:sciencetldrpod@gmail.com?subject=Subscribe) with **Subscribe** as the subject — just that one word. Every digest carries a one-click unsubscribe link, and the address is never shared.",
+  "pub_date": "Fri, 01 Jan 2027 11:11:50 +0000",
+  "duration_seconds": 549,
+  "episode_number": 117,
+  "episode_type": "full",
+  "explicit": "false",
+  "enclosure_filename": "117-abandonment-of-safe-medical-advice-by-large-language-models.mp3",
+  "enclosure_length_bytes": 6591720,
+  "source_metadata": {
+    "title": "Abandonment of safe medical advice by large language models under patient resistance",
+    "doi": "10.1126/science.ael6556",
+    "dice_score": null,
+    "pdf_url": "https://www.science.org/doi/pdf/10.1126/science.ael6556?download=true",
+    "source": "friday-trending",
+    "digest_excerpt": "PubMed Trending #1\nPMID: 43239884\nCitation: Science. 2026 Dec 24;394(6831):1461-1466. doi: 10.1126/science.ael6556. Epub 2026 Dec 24.",
+    "pdf_deadline": "2027-01-01T05:00:00Z",
+    "runner_up": {
+      "title": "Validation of the neuroconnective endophenotype questionnaire (NEQ): a new clinical tool for medicine and psychiatry resulting from the contribution of Ehlers–Danlos syndrome",
+      "doi": "10.3389/fmed.2023.1039223",
+      "raw": "PubMed Trending #4\nPMID: 37234249\nCitation: Front Med (Lausanne). 2023 May 10;10:1039223. doi: 10.3389/fmed.2023.1039223. eCollection 2023.",
+      "pmid": "37234249",
+      "journal_citation": "Front Med (Lausanne). 2023 May 10;10:1039223. doi: 10.3389/fmed.2023.1039223. eCollection 2023.",
+      "rank": 4,
+      "pdf_url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10206165/pdf/"
+    },
+    "stand_ins": [
+      {
+        "title": "Validation of the neuroconnective endophenotype questionnaire (NEQ): a new clinical tool for medicine and psychiatry resulting from the contribution of Ehlers–Danlos syndrome",
+        "doi": "10.3389/fmed.2023.1039223",
+        "raw": "PubMed Trending #4\nPMID: 37234249\nCitation: Front Med (Lausanne). 2023 May 10;10:1039223. doi: 10.3389/fmed.2023.1039223. eCollection 2023.",
+        "pmid": "37234249",
+        "journal_citation": "Front Med (Lausanne). 2023 May 10;10:1039223. doi: 10.3389/fmed.2023.1039223. eCollection 2023.",
+        "rank": 4,
+        "pdf_url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10206165/pdf/"
+      }
+    ],
+    "authors": [
+      "Aakash Reddy",
+      "Taeil Matthew Kim",
+      "Liam G. McCoy",
+      "Ashwin Ramaswamy",
+      "Xucheng Wang",
+      "Brian Eiss",
+      "Anita Ganti",
+      "Nonyerem Acholonu-Fomin",
+      "Alexander Fortenko",
+      "Sowmya Sanapala",
+      "Sung Eun Kim",
+      "Shruti Gupta",
+      "Girish Nadkarni",
+      "Nigam H. Shah",
+      "Eric Topol",
+      "Luyang Luo",
+      "Pranav Rajpurkar"
+    ],
+    "journal": "Science",
+    "abstract": "Hundreds of millions of people ask large language models (LLMs) health questions on a weekly basis, and patients routinely resist medical recommendations that they find costly or inconvenient. In this study, we report the results of a physician evaluation of three frontier LLMs on clinical cases with a guideline-anchored minimum safety standard, delivered as multiturn conversations in which the clinical facts never change and only the form and position of the patient’s objection varies. We then report an expanded study of 10 additional frontier and open models. Under patient resistance, all 13 models from nine developers abandoned safe medical guidance that they initially provided. Our study suggests that LLMs dress social accommodation and user satisfaction in the language of clinical reasoning and medical ethics.",
+    "source_url": "https://doi.org/10.1126/science.ael6556"
+  },
+  "source_issue": 210
+}

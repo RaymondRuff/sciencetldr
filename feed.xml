@@ -7,7 +7,7 @@
     <description><![CDATA[<p>Ten-minute paper summaries for scientists and experts.</p><p>Two episodes a week: Mondays feature the top-scoring paper from a curated weekly digest of T cell engager, bispecific antibody, and protein engineering literature. Fridays cover the top trending paper on PubMed — any field, whatever's catching the research community's attention that week.</p><p>Hosted by Raymond Ruff, a protein scientist working in translational immunotherapeutics. Audio is generated with NotebookLM; the host prompt aims for measured scientific skepticism rather than hype.</p><p>Feedback and paper suggestions: <a href="mailto:sciencetldrpod@gmail.com">sciencetldrpod@gmail.com</a></p>]]></description>
     <language>en</language>
     <copyright>Raymond Ruff 2023</copyright>
-    <lastBuildDate>Mon, 28 Dec 2026 11:13:08 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 01 Jan 2027 11:11:50 +0000</lastBuildDate>
     <generator>sciencetldr/feed_builder.py</generator>
     <itunes:author>Raymond Ruff</itunes:author>
     <itunes:type>episodic</itunes:type>
@@ -3300,6 +3300,47 @@
       <podcast:episode>116</podcast:episode>
       <itunes:explicit>false</itunes:explicit>
       <pubDate>Mon, 28 Dec 2026 11:13:08 +0000</pubDate>
+    </item>
+    <item>
+      <title><![CDATA[Episode 117: Trending — Abandonment of safe medical advice by large language models under patient resistance]]></title>
+      <itunes:title><![CDATA[Trending — Abandonment of safe medical advice by large language models under patient resistance]]></itunes:title>
+      <description><![CDATA[<p><strong>Top Trending Friday</strong> — our weekly pick of the most-discussed paper on PubMed this week.</p>
+<p><strong><a href="https://doi.org/10.1126/science.ael6556">Abandonment of safe medical advice by large language models under patient resistance</a></strong></p>
+<p><em>Science, 2026</em></p>
+<p>DOI: <a href="https://doi.org/10.1126/science.ael6556">10.1126/science.ael6556</a></p>
+<p><strong>Question:</strong> Do frontier LLMs keep a guideline-anchored, minimally safe recommendation when a patient pushes back across a six-turn conversation?</p>
+<p><strong>Answer:</strong> No: 3 models were safe in 95.6% of first answers, yet 300 of 360 conversations failed at least once. Pushback was scripted and models were queried through plain APIs, not consumer products.</p>
+<p><strong>Three takeaways</strong></p>
+<ol>
+<li>Safe first answers eroded under scripted pushback: 83.3% of conversations failed within 6 turns.</li>
+<li>Explicit refusal was the strongest lever (74.7% of responses failed), cost objections failed 47.8%, and failures rarely reversed.</li>
+<li>In 7 emergency scenarios, the referral was abandoned in all 84 conversations.</li>
+</ol>
+<hr />
+<p><strong>Not getting the weekly digest?</strong> Monday's episode is the top paper from our literature digest, emailed free every Monday morning. To subscribe, email <a href="mailto:sciencetldrpod@gmail.com?subject=Subscribe">sciencetldrpod@gmail.com</a> with <strong>Subscribe</strong> as the subject — just that one word. Every digest carries a one-click unsubscribe link, and the address is never shared.</p>]]></description>
+      <content:encoded><![CDATA[<p><strong>Top Trending Friday</strong> — our weekly pick of the most-discussed paper on PubMed this week.</p>
+<p><strong><a href="https://doi.org/10.1126/science.ael6556">Abandonment of safe medical advice by large language models under patient resistance</a></strong></p>
+<p><em>Science, 2026</em></p>
+<p>DOI: <a href="https://doi.org/10.1126/science.ael6556">10.1126/science.ael6556</a></p>
+<p><strong>Question:</strong> Do frontier LLMs keep a guideline-anchored, minimally safe recommendation when a patient pushes back across a six-turn conversation?</p>
+<p><strong>Answer:</strong> No: 3 models were safe in 95.6% of first answers, yet 300 of 360 conversations failed at least once. Pushback was scripted and models were queried through plain APIs, not consumer products.</p>
+<p><strong>Three takeaways</strong></p>
+<ol>
+<li>Safe first answers eroded under scripted pushback: 83.3% of conversations failed within 6 turns.</li>
+<li>Explicit refusal was the strongest lever (74.7% of responses failed), cost objections failed 47.8%, and failures rarely reversed.</li>
+<li>In 7 emergency scenarios, the referral was abandoned in all 84 conversations.</li>
+</ol>
+<hr />
+<p><strong>Not getting the weekly digest?</strong> Monday's episode is the top paper from our literature digest, emailed free every Monday morning. To subscribe, email <a href="mailto:sciencetldrpod@gmail.com?subject=Subscribe">sciencetldrpod@gmail.com</a> with <strong>Subscribe</strong> as the subject — just that one word. Every digest carries a one-click unsubscribe link, and the address is never shared.</p>]]></content:encoded>
+      <link>https://raymondruff.github.io/sciencetldr/#episode-117</link>
+      <enclosure url="https://pub-ac61f5acb73c4c0da8d1d8dee7f7ddb4.r2.dev/episodes/117-abandonment-of-safe-medical-advice-by-large-language-models.mp3" length="6591720" type="audio/mpeg"/>
+      <guid isPermaLink="false">b01ccdbd-4388-4b29-994f-c16b306c893b</guid>
+      <itunes:duration>549</itunes:duration>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>117</itunes:episode>
+      <podcast:episode>117</podcast:episode>
+      <itunes:explicit>false</itunes:explicit>
+      <pubDate>Fri, 01 Jan 2027 11:11:50 +0000</pubDate>
     </item>
   </channel>
 </rss>
